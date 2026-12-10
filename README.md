@@ -10,9 +10,11 @@ Static site: one `index.html`, no build step. Deploys on Vercel as-is.
 | `fonts/` | Self-hosted Archivo, Instrument Serif, JetBrains Mono (SIL OFL) |
 | `vendor/` | Motion (motion.dev) and anime.js v5, vendored so the site has no CDN dependency (MIT) |
 
+Design: intel / war-room console — HUD bar, live situation map, world clocks, intel feed.
+
 Interaction stack
 
-- **anime.js** — preloader, split-letter hero title, report card entrances, roadmap line drawing
-- **Motion** — scroll-linked effects (progress bar, hero parallax, manifesto word reveal, horizontal Content track, marquee), in-view reveals, spring tilt and magnetic buttons
-- **WebGL** — custom halftone "signal field" over the hero video; reacts to the pointer, pulses on click/tap
-- Respects `prefers-reduced-motion` (static layout, no video, no WebGL) and Save-Data (no video)
+- **anime.js** — boot sequence, letter-stagger headline, feed row entrances, globe animation
+- **Motion** — scroll progress, directive word reveal, phase bar, in-view reveals with text-decode effect, channel ticker, spring tilt
+- **Situation map** — canvas world map built from Natural Earth land data (public domain, via world-atlas) on a 2° grid: scan sweep, crosshair with live lat/lon, language nodes, and markers for any report in `reports.json` that has `lat`/`lon`
+- Respects `prefers-reduced-motion` (no boot sequence, static map, no video) and Save-Data (no video)
