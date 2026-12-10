@@ -54,7 +54,16 @@
     align-items: center;
     padding: 20px 48px;
     border-bottom: 1px solid rgba(200,169,110,0.15);
+  }
+  /* Blur lives on a pseudo-element: backdrop-filter on <nav> itself would trap the
+     fixed mobile menu inside the nav bar's box instead of the full screen. */
+  nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     background: rgba(10,10,10,0.7);
   }
 
@@ -688,6 +697,155 @@
     color: var(--text-muted);
   }
 
+  /* ── REPORTS ARCHIVE ── */
+  .reports {
+    border-top: 1px solid rgba(200,169,110,0.2);
+  }
+  .reports-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .reports-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 30px;
+  }
+  .report-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .report-filters[hidden], .reports-more[hidden] { display: none; }
+  .report-filter {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: color 0.25s, border-color 0.25s, background 0.25s;
+  }
+  .report-filter:hover { color: var(--white); border-color: rgba(255,255,255,0.4); }
+  .report-filter.active {
+    color: var(--black);
+    background: var(--cat, var(--white));
+    border-color: var(--cat, var(--white));
+  }
+  .reports-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 40px;
+  }
+  .report-card {
+    display: flex;
+    flex-direction: column;
+    background: #0a0a0a;
+    border: 1.5px solid var(--cat, #fff);
+    color: var(--white);
+    text-decoration: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    min-height: 100%;
+  }
+  .report-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--cat, #fff) 20%, transparent);
+  }
+  .report-media {
+    aspect-ratio: 4 / 5;
+    background: #111 center / cover no-repeat;
+    border-bottom: 1px solid color-mix(in srgb, var(--cat, #fff) 40%, transparent);
+    position: relative;
+  }
+  .report-media.no-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 2rem;
+    letter-spacing: 0.2em;
+    color: color-mix(in srgb, var(--cat, #fff) 35%, transparent);
+  }
+  .report-body {
+    padding: 20px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+  .report-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .report-logo {
+    background: var(--cat, #fff);
+    color: var(--cat-ink, #000);
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+  }
+  .report-type { color: var(--cat, #fff); flex: 1; }
+  .report-date { color: var(--text-muted); }
+  .report-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .report-summary {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+  .report-link {
+    margin-top: auto;
+    padding-top: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cat, #fff);
+  }
+  .reports-empty {
+    grid-column: 1 / -1;
+    border: 1px dashed rgba(255,255,255,0.2);
+    padding: 56px 32px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+  .reports-empty a { color: var(--white); }
+  .reports-more {
+    margin-top: 32px;
+    text-align: center;
+  }
+  @media (max-width: 1000px) {
+    .reports-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .reports-grid { grid-template-columns: 1fr; }
+  }
+
   /* ── RESPONSIVE ── */
   @media (max-width: 768px) {
     nav { padding: 16px 24px; }
@@ -833,7 +991,9 @@
       transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
       z-index: 99;
     }
+    .nav-links:not(.open) { visibility: hidden; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), visibility 0s 0.4s; }
     .nav-links.open { transform: translateY(0); }
+    .nav-toggle { position: relative; z-index: 101; }
     .nav-links a { font-size: 1rem; }
   }
 
@@ -1038,6 +1198,7 @@
     <li><a href="#mission" data-en="Mission" data-kr="미션">Mission</a></li>
     <li><a href="#pillars" data-en="Principles" data-kr="핵심 가치">Principles</a></li>
     <li><a href="#offerings" data-en="Content" data-kr="콘텐츠">Content</a></li>
+    <li><a href="#reports" data-en="Reports" data-kr="보도">Reports</a></li>
     <li><a href="#roadmap" data-en="Roadmap" data-kr="로드맵">Roadmap</a></li>
     <li><a href="#follow" data-en="Follow" data-kr="팔로우">Follow</a></li>
   </ul>
@@ -1257,6 +1418,24 @@
   </div>
 </section>
 
+<!-- REPORTS ARCHIVE (entries live in reports.json) -->
+<section class="reports" id="reports">
+  <div class="section-inner">
+    <div class="reports-head">
+      <div>
+        <p class="section-label" data-en="Archive" data-kr="아카이브">Archive</p>
+        <h2 class="section-title" data-en="Latest reports" data-kr="최신 보도">Latest reports</h2>
+      </div>
+      <p class="reports-count" id="reportsCount" aria-live="polite"></p>
+    </div>
+    <div class="report-filters" id="reportFilters" role="group" aria-label="Filter by category"></div>
+    <div class="reports-grid" id="reportsGrid"></div>
+    <div class="reports-more" id="reportsMore" hidden>
+      <button class="btn btn-outline" id="reportsMoreBtn" type="button" data-en="Load more" data-kr="더 보기">Load more</button>
+    </div>
+  </div>
+</section>
+
 <!-- ROADMAP -->
 <section class="roadmap" id="roadmap">
   <div class="section-inner">
@@ -1423,7 +1602,7 @@
   }
 
   // ── Active nav link on scroll ──
-  const sections = ['mission', 'pillars', 'offerings', 'roadmap', 'follow']
+  const sections = ['mission', 'pillars', 'offerings', 'reports', 'roadmap', 'follow']
     .map(id => document.getElementById(id)).filter(Boolean);
   const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
   if ('IntersectionObserver' in window && sections.length) {
@@ -1499,6 +1678,124 @@
       card.addEventListener('mouseleave', () => { card.style.transform = ''; });
     });
   }
+
+  // ── Reports archive (data: reports.json) ──
+  (function () {
+    const CAT = {
+      POLITICS:  { color: '#ffffff', ink: '#000', kr: '정치' },
+      CONFLICT:  { color: '#ff2d2d', ink: '#fff', kr: '분쟁' },
+      ECONOMY:   { color: '#00c853', ink: '#000', kr: '경제' },
+      DIPLOMACY: { color: '#b44fff', ink: '#fff', kr: '외교' },
+      SOCIETY:   { color: '#ff8c00', ink: '#000', kr: '사회' },
+      MILITARY:  { color: '#6b8c3e', ink: '#fff', kr: '군사' },
+      TRADE:     { color: '#00d4ff', ink: '#000', kr: '무역' },
+      INTEL:     { color: '#39ff14', ink: '#000', kr: '인텔' },
+    };
+    const PAGE = 9;
+    const grid = document.getElementById('reportsGrid');
+    const filtersEl = document.getElementById('reportFilters');
+    const countEl = document.getElementById('reportsCount');
+    const moreWrap = document.getElementById('reportsMore');
+    const moreBtn = document.getElementById('reportsMoreBtn');
+    let reports = [];
+    let filter = 'ALL';
+    let shown = PAGE;
+    let loaded = false;
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const pick = v => (v && typeof v === 'object') ? (v[currentLang] || v.en || v.kr || '') : (v || '');
+    const safeUrl = u => /^https?:\/\//i.test(u) || /^[\w\-./]+$/.test(u) ? u : '';
+    const catOf = r => CAT[String(r.category || '').toUpperCase()] ? String(r.category).toUpperCase() : 'POLITICS';
+    const t = (en, kr) => currentLang === 'kr' ? kr : en;
+
+    function fmtDate(d) {
+      const dt = new Date(d + 'T00:00:00');
+      if (isNaN(dt)) return esc(d);
+      return currentLang === 'kr'
+        ? `${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')}`
+        : dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+    }
+
+    function renderFilters() {
+      const present = ['ALL', ...Object.keys(CAT).filter(k => reports.some(r => catOf(r) === k))];
+      filtersEl.innerHTML = present.map(k => {
+        const c = CAT[k];
+        const label = k === 'ALL' ? t('All', '전체') : (currentLang === 'kr' ? c.kr : k);
+        const style = c ? ` style="--cat:${c.color}"` : '';
+        return `<button type="button" class="report-filter${k === filter ? ' active' : ''}" data-cat="${k}" aria-pressed="${k === filter}"${style}>${esc(label)}</button>`;
+      }).join('');
+      filtersEl.hidden = reports.length === 0;
+    }
+
+    function render() {
+      if (!loaded) return;
+      renderFilters();
+      const list = reports.filter(r => filter === 'ALL' || catOf(r) === filter);
+      if (!list.length) {
+        grid.innerHTML = `<div class="reports-empty">${t(
+          'The first reports are being added here. Meanwhile, follow NOPS on Instagram: <a href="https://instagram.com/nopsociety.en">@nopsociety.en</a> · <a href="https://instagram.com/nopsociety.kr">@nopsociety.kr</a>',
+          '첫 보도가 곧 이곳에 추가됩니다. 그동안 인스타그램에서 NOPS를 팔로우하세요: <a href="https://instagram.com/nopsociety.kr">@nopsociety.kr</a> · <a href="https://instagram.com/nopsociety.en">@nopsociety.en</a>'
+        )}</div>`;
+        countEl.textContent = '';
+        moreWrap.hidden = true;
+        return;
+      }
+      grid.innerHTML = list.slice(0, shown).map(r => {
+        const k = catOf(r), c = CAT[k];
+        const url = safeUrl(pick(r.url));
+        const img = r.image ? safeUrl(r.image) : '';
+        const tag = url ? 'a' : 'div';
+        const attrs = url ? ` href="${esc(url)}" target="_blank" rel="noopener"` : '';
+        const type = esc(String(r.type || (k === 'INTEL' ? 'INTEL' : 'NEWS')).toUpperCase());
+        const linkLabel = /instagram\.com/i.test(url) ? t('View on Instagram →', '인스타그램에서 보기 →') : t('Read →', '읽기 →');
+        return `<${tag} class="report-card"${attrs} style="--cat:${c.color};--cat-ink:${c.ink}">
+          ${img ? `<div class="report-media" style="background-image:url('${esc(img)}')" role="img" aria-label="${esc(pick(r.title))}"></div>`
+                : `<div class="report-media no-img" aria-hidden="true">NOPS</div>`}
+          <div class="report-body">
+            <div class="report-meta">
+              <span class="report-logo">NOPS</span>
+              <span class="report-type">${type === k ? type : `${type} · ${esc(currentLang === 'kr' ? c.kr : k)}`}</span>
+              <span class="report-date">${fmtDate(r.date)}</span>
+            </div>
+            <h3 class="report-title">${esc(pick(r.title))}</h3>
+            ${pick(r.summary) ? `<p class="report-summary">${esc(pick(r.summary))}</p>` : ''}
+            ${url ? `<span class="report-link">${linkLabel}</span>` : ''}
+          </div>
+        </${tag}>`;
+      }).join('');
+      countEl.textContent = t(`${list.length} report${list.length === 1 ? '' : 's'}`, `보도 ${list.length}건`);
+      moreWrap.hidden = list.length <= shown;
+    }
+
+    filtersEl.addEventListener('click', e => {
+      const b = e.target.closest('.report-filter');
+      if (!b) return;
+      filter = b.dataset.cat;
+      shown = PAGE;
+      render();
+    });
+    moreBtn.addEventListener('click', () => { shown += PAGE; render(); });
+
+    // Custom-cursor ring reacts to dynamically rendered cards too
+    const ring = document.getElementById('cursorRing');
+    grid.addEventListener('mouseover', e => { if (e.target.closest('.report-card')) ring.classList.add('hovering'); });
+    grid.addEventListener('mouseout', e => { if (e.target.closest('.report-card')) ring.classList.remove('hovering'); });
+
+    // Re-render when the language toggles
+    const baseToggle = window.toggleLang;
+    window.toggleLang = function () { baseToggle(); render(); };
+
+    fetch('reports.json', { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : [])
+      .catch(() => [])
+      .then(data => {
+        reports = (Array.isArray(data) ? data : (data.reports || []))
+          .filter(r => r && r.title)
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        loaded = true;
+        render();
+      });
+  })();
 
   // ── Hero parallax (scroll-linked, layered depth) ──
   // Wrapper elements carry the scroll transform so they never fight the
