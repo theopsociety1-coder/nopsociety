@@ -4,1525 +4,1131 @@
 <script>document.documentElement.classList.add('js');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOPS — No Opinions Society</title>
+<title>NOPS — Global Desk</title>
+<meta name="description" content="NOPS is an independent media organization delivering pure, fact-based information — who, where, when, what, why, and how — free from editorial opinion or political opposition.">
+<meta property="og:title" content="NOPS — Facts, not opinions.">
+<meta property="og:description" content="Independent, fact-based global news in English and Korean.">
+<meta property="og:image" content="media/hero-poster.jpg">
+<meta name="theme-color" content="#05070a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;500;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Self-hosted fonts (OFL) — Korean text falls back to Noto Sans KR from Google Fonts */
+  @font-face { font-family: 'Archivo'; src: url(fonts/archivo-var.woff2) format('woff2-variations'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+  @font-face { font-family: 'Instrument Serif'; src: url(fonts/instrument-serif-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url(fonts/jetbrains-mono-var.woff2) format('woff2-variations'); font-weight: 100 800; font-display: swap; }
+
   :root {
-    --black: #0a0a0a;
-    --white: #f5f5f5;
-    --off-white: #e0e0e0;
-    --accent: #c0c0c0;
-    --accent-dim: #888888;
-    --grid-line: rgba(255, 255, 255, 0.05);
-    --text-muted: #888888;
+    --bg: #05070a;
+    --panel: rgba(12, 17, 20, 0.82);
+    --panel-solid: #0b1013;
+    --text: #d9e1dd;
+    --mute: #7d8a86;
+    --dim: #4a5653;
+    --line: rgba(150, 190, 175, 0.14);
+    --line-2: rgba(150, 190, 175, 0.26);
+    --sig: #3dff9a;         /* signal green */
+    --sig-dim: rgba(61, 255, 154, 0.14);
+    --alert: #ff3b3b;
+    --amber: #ffb020;
+    --mono: 'JetBrains Mono', 'Noto Sans KR', ui-monospace, monospace;
+    --cond: 'Archivo', 'Noto Sans KR', system-ui, sans-serif;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --pad: clamp(14px, 2.4vw, 32px);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --hud-h: 46px;
   }
-
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html { scroll-behavior: smooth; }
-
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
-    background: var(--black);
-    color: var(--white);
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 300;
-    overflow-x: hidden;
-  }
-
-  /* ── GRID OVERLAY ── */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--grid-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 80px 80px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* ── NAV ── */
-  nav {
-    position: fixed;
-    top: 0;
-    width: 100%;
-    z-index: 100;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 48px;
-    border-bottom: 1px solid rgba(200,169,110,0.15);
-    backdrop-filter: blur(12px);
-    background: rgba(10,10,10,0.7);
-  }
-
-  .nav-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 2rem;
-    letter-spacing: 0.2em;
-    color: var(--white);
-    border: 1.5px solid rgba(255,255,255,0.5);
-    border-radius: 50%;
-    padding: 8px 32px;
-    line-height: 1;
-  }
-
-  .nav-links {
-    display: flex;
-    gap: 36px;
-    list-style: none;
-  }
-
-  .nav-links a {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: color 0.3s;
-  }
-
-  .nav-links a:hover { color: var(--accent); }
-
-  /* ── HERO ── */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    position: relative;
-    padding: 120px 24px 80px;
-    z-index: 1;
-  }
-
-  .globe-container {
-    width: 480px;
-    height: 220px;
-    margin-bottom: 40px;
-    position: relative;
-    animation: float 6s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-  }
-
-  .globe-svg { width: 100%; height: 100%; }
-
-  .hero-eyebrow {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.35em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 20px;
-    opacity: 0;
-    animation: fadeUp 0.8s 0.2s forwards;
-  }
-
-  .hero-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(4rem, 12vw, 9rem);
-    font-weight: 900;
-    line-height: 0.9;
-    letter-spacing: -0.02em;
-    color: var(--white);
-    opacity: 0;
-    animation: fadeUp 0.9s 0.4s forwards;
-  }
-
-  .hero-title span {
-    display: block;
-    font-style: italic;
-    color: var(--accent);
-    font-size: 0.55em;
-    letter-spacing: 0.15em;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
     font-weight: 400;
-    margin-top: 8px;
-  }
-
-  .hero-subtitle {
-    margin-top: 32px;
-    max-width: 520px;
-    font-size: 1rem;
-    line-height: 1.8;
-    color: var(--text-muted);
-    opacity: 0;
-    animation: fadeUp 0.9s 0.6s forwards;
-  }
-
-  .hero-cta {
-    margin-top: 48px;
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    justify-content: center;
-    opacity: 0;
-    animation: fadeUp 0.9s 0.8s forwards;
-  }
-
-  .btn {
-    padding: 14px 32px;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    text-decoration: none;
-    border: 1px solid;
-    transition: all 0.3s;
-    cursor: pointer;
-  }
-
-  .btn-primary {
-    background: var(--accent);
-    color: var(--black);
-    border-color: var(--accent);
-  }
-
-  .btn-primary:hover {
-    background: transparent;
-    color: var(--accent);
-  }
-
-  .btn-outline {
-    background: transparent;
-    color: var(--white);
-    border-color: rgba(245,242,237,0.3);
-  }
-
-  .btn-outline:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ── SECTION WRAPPER ── */
-  section {
-    position: relative;
-    z-index: 1;
-  }
-
-  .section-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 100px 48px;
-  }
-
-  .section-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.35em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 16px;
-  }
-
-  .section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2rem, 4vw, 3.2rem);
-    font-weight: 700;
-    line-height: 1.15;
-    margin-bottom: 24px;
-  }
-
-  /* ── MISSION ── */
-  .mission {
-    border-top: 1px solid rgba(255,255,255,0.1);
-  }
-
-  .mission-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 80px;
-    align-items: start;
-  }
-
-  .mission-text p {
-    font-size: 1.05rem;
-    line-height: 1.9;
-    color: var(--off-white);
-    margin-bottom: 20px;
-  }
-
-  .mission-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-  }
-
-  .stat-card {
-    background: rgba(200,169,110,0.05);
-    border: 1px solid rgba(200,169,110,0.12);
-    padding: 32px 24px;
-    transition: background 0.3s;
-  }
-
-  .stat-card:hover { background: rgba(200,169,110,0.1); }
-
-  .stat-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 2.8rem;
-    font-weight: 700;
-    color: var(--accent);
-    line-height: 1;
-    margin-bottom: 8px;
-  }
-
-  .stat-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  /* ── NOPS POST MOCKUP ── */
-  .nops-mockup {
-    width: 100%;
-  }
-
-  .mockup-card {
-    position: relative;
-    padding: 28px 36px 36px;
-    font-family: 'DM Mono', monospace;
-    background: #0a0a0a;
-    border: 1.5px solid #fff;
-    transition: border-color 0.6s ease, box-shadow 0.6s ease;
-    width: 100%;
-  }
-
-  .mockup-card .mission-text {
-    margin-top: 28px;
-  }
-
-  .mockup-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .mockup-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 0.75rem;
-    font-weight: 900;
-    padding: 3px 8px;
-    letter-spacing: 0.05em;
-    flex-shrink: 0;
-    transition: background 0.6s ease, color 0.6s ease;
-  }
-
-  .mockup-type {
-    font-size: 0.65rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    flex: 1;
-    transition: color 0.6s ease;
-  }
-
-  .mockup-tag {
-    font-size: 0.55rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    border: 1px solid;
-    padding: 3px 10px;
-    flex-shrink: 0;
-    transition: border-color 0.6s ease, color 0.6s ease;
-  }
-
-  .mockup-empty {
-    width: 100%;
-    height: 260px;
-  }
-
-  /* ── PILLARS ── */
-  .pillars {
-    border-top: 1px solid rgba(255,255,255,0.1);
-    background: rgba(255,255,255,0.01);
-  }
-
-  .pillars-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-top: 60px;
-  }
-
-  .pillar {
-    padding: 48px 36px;
-    border-right: none;
-    border: 1.5px solid;
-    position: relative;
-    overflow: hidden;
-    transition: background 0.3s;
-  }
-
-  .pillar:hover { background: rgba(255,255,255,0.02); }
-
-  .pillar-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 4rem;
-    font-weight: 900;
-    color: rgba(200,169,110,0.1);
-    position: absolute;
-    top: 16px;
-    right: 24px;
-    line-height: 1;
-  }
-
-  .pillar-icon {
-    font-size: 1.6rem;
-    margin-bottom: 20px;
-    display: block;
-  }
-
-  .pillar h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.3rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-    color: var(--white);
-  }
-
-  .pillar p {
-    font-size: 0.9rem;
-    line-height: 1.8;
-    color: var(--text-muted);
-  }
-
-  /* ── WHAT WE DO ── */
-  .offerings {
-    border-top: 1px solid rgba(200,169,110,0.2);
-  }
-
-  .offerings-list {
-    margin-top: 60px;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .offering-item {
-    display: grid;
-    grid-template-columns: 80px 1fr auto;
-    align-items: center;
-    gap: 40px;
-    padding: 32px 0;
-    border-top: 1px solid rgba(200,169,110,0.1);
-    cursor: default;
-    transition: padding 0.3s;
-  }
-
-  .offering-item:hover { padding-left: 12px; }
-
-  .offering-tag {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: rgba(200,169,110,0.08);
-    border: 1px solid rgba(200,169,110,0.2);
-    padding: 6px 10px;
-    text-align: center;
-  }
-
-  .offering-text h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.2rem;
-    margin-bottom: 6px;
-  }
-
-  .offering-text p {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    line-height: 1.7;
-  }
-
-  .offering-arrow {
-    color: var(--accent);
-    font-size: 1.2rem;
-    opacity: 0.4;
-    transition: opacity 0.3s;
-  }
-
-  .offering-item:hover .offering-arrow { opacity: 1; }
-
-  /* ── ROADMAP ── */
-  .roadmap {
-    border-top: 1px solid rgba(200,169,110,0.2);
-    background: rgba(200,169,110,0.02);
-  }
-
-  .timeline {
-    margin-top: 60px;
-    position: relative;
-  }
-
-  .timeline::before {
-    content: '';
-    position: absolute;
-    left: 32px;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: linear-gradient(to bottom, var(--accent), transparent);
-  }
-
-  .timeline-item {
-    display: grid;
-    grid-template-columns: 80px 1fr;
-    gap: 40px;
-    margin-bottom: 48px;
-    position: relative;
-  }
-
-  .timeline-marker {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding-top: 4px;
-  }
-
-  .timeline-dot {
-    width: 14px;
-    height: 14px;
-    border: 2px solid var(--accent);
-    background: var(--black);
-    position: relative;
-    z-index: 1;
-    margin-left: 26px;
-  }
-
-  .timeline-dot.active {
-    background: var(--accent);
-    box-shadow: 0 0 16px rgba(200,169,110,0.5);
-  }
-
-  .timeline-phase {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.55rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    writing-mode: vertical-lr;
-    transform: rotate(180deg);
-  }
-
-  .timeline-content {
-    padding: 28px 32px;
-    border: 1px solid rgba(200,169,110,0.12);
-    background: rgba(200,169,110,0.03);
-  }
-
-  .timeline-content h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.15rem;
-    margin-bottom: 8px;
-  }
-
-  .timeline-content p {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    line-height: 1.8;
-  }
-
-  .timeline-date {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    color: var(--accent);
-    letter-spacing: 0.15em;
-    margin-bottom: 10px;
-  }
-
-  /* ── FOLLOW ── */
-  .follow {
-    border-top: 1px solid rgba(200,169,110,0.2);
-  }
-
-  .follow-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 100px 48px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 80px;
-    align-items: center;
-  }
-
-  .follow-accounts {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 40px;
-  }
-
-  .account-link {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px 24px;
-    border: 1px solid rgba(200,169,110,0.15);
-    text-decoration: none;
-    color: var(--white);
-    transition: all 0.3s;
-    group: true;
-  }
-
-  .account-link:hover {
-    border-color: var(--accent);
-    background: rgba(200,169,110,0.05);
-  }
-
-  .account-badge {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    background: rgba(200,169,110,0.1);
-    border: 1px solid rgba(200,169,110,0.2);
-    color: var(--accent);
-    padding: 5px 10px;
-  }
-
-  .account-handle {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.9rem;
-    color: var(--off-white);
-  }
-
-  .account-sub {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    margin-left: auto;
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.1em;
-  }
-
-  /* ── MANIFESTO QUOTE ── */
-  .manifesto {
-    border-top: 1px solid rgba(200,169,110,0.2);
-    border-bottom: 1px solid rgba(200,169,110,0.2);
-    overflow: hidden;
-    position: relative;
-  }
-
-  .manifesto-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 100px 48px;
-    text-align: center;
-  }
-
-  .manifesto blockquote {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(1.5rem, 3.5vw, 2.6rem);
-    font-style: italic;
-    line-height: 1.5;
-    color: var(--off-white);
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .manifesto blockquote::before,
-  .manifesto blockquote::after {
-    content: '';
-    display: block;
-    width: 48px;
-    height: 2px;
-    background: var(--accent);
-    margin: 32px auto;
-  }
-
-  .lang-toggle {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    background: transparent;
-    color: var(--white);
-    border: 1px solid rgba(255,255,255,0.4);
-    padding: 8px 16px;
-    cursor: pointer;
-    transition: all 0.3s;
-    flex-shrink: 0;
-  }
-  .lang-toggle:hover {
-    background: var(--white);
-    color: var(--black);
-  }
-
-  /* ── FOOTER ── */
-  footer {
-    position: relative;
-    z-index: 1;
-    padding: 40px 48px;
-    border-top: 1px solid rgba(200,169,110,0.1);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .footer-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1rem;
-    letter-spacing: 0.15em;
-    color: var(--accent);
-  }
-
-  .footer-note {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[lang="ko"] body { word-break: keep-all; }
+  a { color: inherit; }
+  ::selection { background: var(--sig); color: var(--bg); }
+
+  /* ── ATMOSPHERE: grid, scanlines, vignette ── */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+    opacity: 0.45;
+  }
+  .scan {
+    position: fixed; inset: 0; z-index: 800; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+  .vignette { position: fixed; inset: 0; z-index: 799; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%); }
+
+  /* ── BOOT ── */
+  .boot { position: fixed; inset: 0; z-index: 1000; background: var(--bg); padding: var(--pad); display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
+  html:not(.js) .boot, html.booted .boot { display: none; }
+  .boot pre { font-family: var(--mono); font-size: clamp(11px, 1.3vw, 14px); line-height: 1.9; color: var(--sig); white-space: pre-wrap; }
+  .boot pre .ok { color: var(--text); }
+  .boot pre .cur { display: inline-block; width: 0.6em; height: 1.05em; background: var(--sig); vertical-align: -0.15em; animation: blink 0.9s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── HUD BAR ── */
+  .hud {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500; height: var(--hud-h);
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px;
+    padding: 0 var(--pad);
+    background: rgba(5,7,10,0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-2);
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .hud-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .hud-logo b { font-family: var(--cond); font-weight: 900; font-stretch: 125%; font-size: 17px; letter-spacing: 0.06em; }
+  .hud-logo span { color: var(--mute); }
+  .hud-nav { display: flex; justify-content: center; gap: clamp(10px, 1.6vw, 26px); list-style: none; }
+  .hud-nav a { text-decoration: none; color: var(--mute); transition: color 0.2s; }
+  .hud-nav a b { color: var(--dim); font-weight: 400; margin-right: 6px; }
+  .hud-nav a:hover, .hud-nav a.active { color: var(--sig); }
+  .hud-nav a.active b { color: var(--sig); }
+  .hud-right { display: flex; align-items: center; gap: 14px; }
+  .utc { color: var(--text); font-variant-numeric: tabular-nums; }
+  .utc i { font-style: normal; color: var(--mute); margin-right: 6px; }
+  .hud-btn { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--text); background: transparent; border: 1px solid var(--line-2); padding: 6px 10px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .hud-btn:hover { border-color: var(--sig); color: var(--sig); }
+  .hud-menu { display: none; }
+  .classbar {
+    position: fixed; top: var(--hud-h); left: 0; right: 0; z-index: 499; height: 18px;
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    background: var(--sig); color: #021208; font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; font-weight: 600;
+  }
+  .mobile-menu {
+    position: fixed; inset: calc(var(--hud-h) + 18px) 0 0 0; z-index: 480; background: var(--bg);
+    padding: 24px var(--pad); display: flex; flex-direction: column; gap: 2px;
+    transform: translateY(-8px); opacity: 0; visibility: hidden; transition: opacity 0.3s, transform 0.4s var(--ease), visibility 0s 0.3s;
+  }
+  .mobile-menu.open { opacity: 1; transform: none; visibility: visible; transition: opacity 0.3s, transform 0.4s var(--ease); }
+  .mobile-menu a { text-decoration: none; display: grid; grid-template-columns: 44px 1fr; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font-family: var(--cond); font-weight: 800; font-stretch: 75%; font-size: 34px; text-transform: uppercase; letter-spacing: 0.01em; }
+  .mobile-menu a small { font-family: var(--mono); font-size: 11px; color: var(--sig); font-weight: 400; }
+
+  /* ── PANELS (corner brackets) ── */
+  .panel { position: relative; background: var(--panel); border: 1px solid var(--line); }
+  .panel::before, .panel::after {
+    content: ''; position: absolute; width: 12px; height: 12px; pointer-events: none;
+    border-color: var(--sig); border-style: solid; opacity: 0.8;
+  }
+  .panel::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+  .panel::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+  .panel-h {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 12px; border-bottom: 1px solid var(--line);
+    font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute);
+  }
+  .panel-h b { color: var(--text); font-weight: 500; }
+  .led { display: inline-flex; align-items: center; gap: 7px; }
+  .led::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--sig)); box-shadow: 0 0 8px var(--c, var(--sig)); }
+  .led.blink::before { animation: blink 1.4s steps(1) infinite; }
+  .led.off::before { background: transparent; border: 1px solid var(--mute); box-shadow: none; }
+
+  /* ── CONSOLE HERO ── */
+  .console {
+    min-height: 100svh;
+    padding: calc(var(--hud-h) + 18px + 14px) var(--pad) 14px;
+    display: grid; gap: 12px;
+    grid-template-columns: minmax(240px, 300px) 1fr minmax(230px, 280px);
+    grid-template-rows: 1fr auto;
+  }
+  .c-left, .c-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .c-map { grid-row: 1; grid-column: 2; display: flex; flex-direction: column; min-height: 520px; }
+  .c-strip { grid-column: 1 / -1; }
+
+  .sitrep { padding: 14px 14px 16px; font-size: 12px; line-height: 1.75; color: var(--mute); }
+  .sitrep p + p { margin-top: 10px; }
+  .sitrep b { color: var(--text); font-weight: 500; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 12px 14px 14px; font-size: 11.5px; letter-spacing: 0.06em; }
+  .kv dt { color: var(--mute); text-transform: uppercase; }
+  .kv dd { color: var(--text); text-align: right; }
+  .sixw { list-style: none; padding: 10px 14px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .sixw li { color: var(--dim); transition: color 0.3s; display: flex; gap: 8px; }
+  .sixw li::before { content: '[ ]'; color: var(--dim); }
+  .sixw li.ok { color: var(--text); }
+  .sixw li.ok::before { content: '[✓]'; color: var(--sig); }
+
+  .map-wrap { position: relative; flex: 1; min-height: 420px; overflow: hidden; background: #030506; }
+  .map-wrap video, .map-wrap .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(0.45); opacity: 0.55; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .map-readout {
+    position: absolute; top: 10px; right: 12px; z-index: 2; text-align: right;
+    font-size: 10.5px; letter-spacing: 0.12em; color: var(--sig); line-height: 1.7; pointer-events: none; font-variant-numeric: tabular-nums;
+  }
+  .map-readout span { color: var(--mute); }
+  .map-legend { position: absolute; top: 10px; left: 12px; z-index: 2; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); line-height: 1.9; pointer-events: none; }
+  .map-legend i { display: inline-block; width: 7px; height: 7px; margin-right: 8px; vertical-align: 0; }
+  .map-tip {
+    position: absolute; z-index: 3; pointer-events: none; max-width: 260px;
+    background: rgba(5,7,10,0.94); border: 1px solid var(--c, var(--sig)); padding: 8px 10px;
+    font-size: 11px; line-height: 1.5; color: var(--text); transform: translate(12px, -50%); opacity: 0; transition: opacity 0.15s;
+  }
+  .map-tip.on { opacity: 1; }
+  .map-tip small { display: block; color: var(--c, var(--sig)); letter-spacing: 0.14em; text-transform: uppercase; font-size: 9.5px; margin-bottom: 3px; }
+
+  .headline {
+    position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; pointer-events: none;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
+  }
+  .headline h1 {
+    font-family: var(--cond); font-weight: 900; font-stretch: 68%; text-transform: uppercase;
+    font-size: clamp(3.2rem, 8.4vw, 9.5rem); line-height: 0.82; letter-spacing: -0.01em;
+    text-shadow: 0 0 40px rgba(0,0,0,0.8);
+  }
+  .headline h1 .l { display: block; overflow: hidden; }
+  .headline h1 .l > span { display: inline-block; }
+  .headline h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; font-stretch: 100%; text-transform: none; color: var(--sig); letter-spacing: 0; padding-right: 0.06em; }
+  html[lang="ko"] .headline h1 { font-stretch: 100%; font-size: clamp(2.6rem, 6.6vw, 7rem); line-height: 1; }
+  html[lang="ko"] .headline h1 em { font-family: var(--cond); font-style: normal; font-weight: 300; }
+  .headline .tag { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); text-align: right; line-height: 1.8; white-space: nowrap; }
+
+  .clocks { list-style: none; padding: 4px 0 6px; }
+  .clocks li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 7px 14px; border-bottom: 1px dashed var(--line); font-size: 11.5px; letter-spacing: 0.08em; }
+  .clocks li:last-child { border-bottom: none; }
+  .clocks li span { color: var(--mute); text-transform: uppercase; }
+  .clocks li b { font-weight: 500; font-variant-numeric: tabular-nums; font-size: 15px; letter-spacing: 0.04em; }
+  .clocks li.home b { color: var(--sig); }
+  .channels { list-style: none; padding: 8px 14px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .channels li { display: flex; align-items: center; gap: 8px; color: var(--text); }
+  .channels li::before { content: ''; width: 8px; height: 8px; background: var(--c); }
+
+  .c-strip { display: grid; grid-template-columns: auto 1fr auto; align-items: stretch; }
+  .c-strip .lbl { padding: 10px 14px; border-right: 1px solid var(--line); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--alert); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .c-strip .feed { overflow: hidden; white-space: nowrap; display: flex; align-items: center; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .c-strip .feed-track { display: inline-flex; will-change: transform; }
+  .c-strip .feed-track span { padding: 0 22px; font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+  .c-strip .feed-track span b { color: var(--c); font-weight: 500; margin-right: 10px; }
+  .c-strip .down { padding: 10px 14px; border-left: 1px solid var(--line); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .c-strip .down:hover { color: var(--sig); }
+
+  /* ── SECTIONS ── */
+  section { position: relative; }
+  .sec { padding: clamp(80px, 12vh, 140px) var(--pad); }
+  .sec-h { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 18px; margin-bottom: 36px; }
+  .sec-id { font-size: 11px; letter-spacing: 0.16em; color: var(--sig); text-transform: uppercase; padding-bottom: 8px; }
+  .sec-rule { height: 1px; background: linear-gradient(90deg, var(--line-2), transparent); margin-bottom: 14px; }
+  .sec-meta { font-size: 10.5px; letter-spacing: 0.16em; color: var(--mute); text-transform: uppercase; padding-bottom: 8px; text-align: right; }
+  .h2 {
+    font-family: var(--cond); font-weight: 900; font-stretch: 68%; text-transform: uppercase;
+    font-size: clamp(2.6rem, 6.4vw, 6.6rem); line-height: 0.86; letter-spacing: -0.005em;
+  }
+  .h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; font-stretch: 100%; text-transform: none; color: var(--sig); }
+  html[lang="ko"] .h2 { font-stretch: 100%; line-height: 1.02; font-size: clamp(2.2rem, 5vw, 4.8rem); }
+  html[lang="ko"] .h2 em { font-family: var(--cond); font-style: normal; }
+  html.js .rv { opacity: 0; transform: translateY(24px); }
+
+  /* DIRECTIVE (manifesto) */
+  .directive { height: 240vh; }
+  .directive-pin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pad); }
+  .directive-text {
+    font-family: var(--cond); font-weight: 800; font-stretch: 70%; text-transform: uppercase;
+    font-size: clamp(2.6rem, 7.2vw, 7.6rem); line-height: 0.92; max-width: 15ch;
+  }
+  html[lang="ko"] .directive-text { font-stretch: 100%; font-size: clamp(2.2rem, 5.4vw, 5.4rem); line-height: 1.1; max-width: 18ch; }
+  .directive-text .w { opacity: 0.1; transition: opacity 0.15s linear; }
+  .directive-text .w.hl { color: var(--alert); }
+  .directive-meta { margin-top: 28px; display: flex; gap: 22px; flex-wrap: wrap; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+
+  /* BRIEF (mission) */
+  .brief { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+  .brief-copy { padding: clamp(20px, 3vw, 36px); }
+  .brief-copy p { font-family: var(--cond); font-stretch: 90%; font-size: clamp(1.05rem, 1.4vw, 1.3rem); line-height: 1.6; color: var(--mute); font-weight: 400; margin-bottom: 1em; max-width: 54ch; }
+  .brief-copy p:first-child { color: var(--text); font-size: clamp(1.3rem, 2vw, 1.8rem); line-height: 1.35; font-weight: 500; }
+  .brief-copy p:last-child { margin-bottom: 0; }
+  .brief-out { display: flex; flex-direction: column; }
+  .brief-out .stage { flex: 1; display: grid; place-items: center; padding: 28px; perspective: 900px; }
+  .post {
+    aspect-ratio: 4 / 5; width: min(100%, 340px);
+    border: 1.5px solid var(--c); background: #070a0c;
+    display: flex; flex-direction: column; padding: 18px;
+    transition: border-color 0.6s, box-shadow 0.6s; box-shadow: 0 0 50px -16px var(--c);
+    transform-style: preserve-3d;
+  }
+  .post-head { display: flex; align-items: center; gap: 8px; font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; }
+  .post-logo { background: var(--c); color: var(--ci); font-family: var(--cond); font-weight: 900; padding: 2px 6px; letter-spacing: 0.04em; transition: background 0.6s, color 0.6s; }
+  .post-type { color: var(--c); flex: 1; transition: color 0.6s; }
+  .post-tag { border: 1px solid var(--c); color: var(--c); padding: 2px 8px; transition: color 0.6s, border-color 0.6s; }
+  .post-body { flex: 1; display: grid; place-items: center; }
+  .post-body svg { width: 74%; color: var(--c); transition: color 0.6s; }
+  .post-foot { font-family: var(--cond); font-weight: 800; font-stretch: 80%; font-size: 1.35rem; line-height: 1.05; text-transform: uppercase; }
+  .post-foot small { display: block; margin-top: 8px; font-family: var(--mono); font-weight: 400; font-size: 9.5px; letter-spacing: 0.18em; color: var(--mute); }
+
+  /* PROTOCOL (principles) */
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .rule { padding: 18px 18px 22px; display: flex; flex-direction: column; gap: 18px; min-height: 360px; overflow: hidden; isolation: isolate; transition: border-color 0.3s; }
+  .rule::before, .rule::after { border-color: var(--c); }
+  .rule .fill { position: absolute; inset: 0; z-index: -1; background: var(--c); transform: scaleY(0); transform-origin: bottom; transition: transform 0.6s var(--ease); }
+  .rule:hover .fill { transform: scaleY(1); }
+  .rule:hover, .rule:hover p, .rule:hover .rid { color: #05070a; }
+  .rule .rid { display: flex; justify-content: space-between; font-size: 10.5px; letter-spacing: 0.16em; color: var(--c); text-transform: uppercase; transition: color 0.3s; }
+  .rule h3 { margin-top: auto; font-family: var(--cond); font-weight: 900; font-stretch: 68%; text-transform: uppercase; font-size: clamp(2.6rem, 4.6vw, 4.6rem); line-height: 0.86; }
+  html[lang="ko"] .rule h3 { font-stretch: 100%; font-size: clamp(2rem, 3.4vw, 3.2rem); }
+  .rule p { font-family: var(--cond); font-stretch: 92%; font-size: 1rem; line-height: 1.6; color: var(--mute); transition: color 0.3s; }
+
+  /* ASSETS (content) */
+  .assets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .asset { padding: 0; display: flex; flex-direction: column; text-decoration: none; min-height: 420px; transition: border-color 0.3s, transform 0.4s var(--ease); }
+  .asset::before, .asset::after { border-color: var(--c); }
+  a.asset:hover { border-color: var(--c); transform: translateY(-4px); }
+  .asset .body { padding: 18px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .asset h3 { font-family: var(--cond); font-weight: 900; font-stretch: 68%; text-transform: uppercase; font-size: clamp(2.2rem, 3vw, 3rem); line-height: 0.88; margin-top: auto; }
+  .asset p { font-family: var(--cond); font-stretch: 92%; font-size: 0.98rem; line-height: 1.6; color: var(--mute); }
+  .asset .tags { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; line-height: 1.9; color: var(--dim); }
+  .asset .bar { height: 3px; background: var(--line); position: relative; overflow: hidden; }
+  .asset .bar i { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: var(--c); }
+  .asset.standby { opacity: 0.78; }
+
+  /* INTEL FEED (reports) */
+  .feed-tools { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .report-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .report-filters[hidden], .reports-more[hidden] { display: none; }
+  .report-filter { font: inherit; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; background: transparent; color: var(--mute); border: 1px solid var(--line-2); padding: 6px 10px; cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+  .report-filter:hover { color: var(--text); border-color: var(--text); }
+  .report-filter.active { color: var(--bg); background: var(--cat, var(--sig)); border-color: var(--cat, var(--sig)); }
+  .reports-count { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+  .feed-head, .report-row { display: grid; grid-template-columns: 120px 150px 1fr 150px; gap: 16px; align-items: center; padding: 12px 14px; }
+  .feed-head { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); border-bottom: 1px solid var(--line); }
+  .report-row { border-bottom: 1px solid var(--line); text-decoration: none; position: relative; transition: background 0.2s; }
+  .report-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--cat); transform: scaleY(0); transition: transform 0.25s var(--ease); }
+  a.report-row:hover { background: rgba(150,190,175,0.05); }
+  a.report-row:hover::before { transform: scaleY(1); }
+  .report-row .date { font-size: 11.5px; color: var(--mute); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  .report-row .ch { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cat); display: flex; align-items: center; gap: 8px; }
+  .report-row .ch::before { content: ''; width: 7px; height: 7px; background: var(--cat); flex: none; }
+  .report-row .ttl { display: flex; gap: 14px; align-items: center; min-width: 0; }
+  .report-row .ttl img { width: 44px; height: 55px; object-fit: cover; flex: none; filter: grayscale(0.5); border: 1px solid var(--line); }
+  .report-row .ttl strong { display: block; font-family: var(--cond); font-stretch: 92%; font-weight: 600; font-size: 1.08rem; line-height: 1.3; }
+  .report-row .ttl small { display: block; margin-top: 3px; font-family: var(--cond); font-stretch: 92%; font-size: 0.9rem; color: var(--mute); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .report-row .go { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); text-align: right; }
+  a.report-row:hover .go { color: var(--cat); }
+  .reports-empty { padding: 56px 20px; text-align: center; color: var(--mute); line-height: 1.9; font-size: 12px; letter-spacing: 0.06em; }
+  .reports-empty b { color: var(--amber); font-weight: 500; letter-spacing: 0.16em; display: block; margin-bottom: 6px; }
+  .reports-empty a { color: var(--text); }
+  .reports-more { padding: 14px; text-align: center; }
+
+  .btn { font: inherit; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); background: transparent; border: 1px solid var(--line-2); padding: 12px 20px; cursor: pointer; text-decoration: none; display: inline-flex; gap: 10px; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+  .btn:hover { color: var(--bg); background: var(--sig); border-color: var(--sig); }
+
+  /* PHASES (roadmap) */
+  .phase-track { position: relative; height: 3px; background: var(--line); margin: 0 0 12px; }
+  .phase-track i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--sig); box-shadow: 0 0 12px var(--sig); }
+  .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .phase { padding: 18px 18px 22px; display: flex; flex-direction: column; gap: 14px; min-height: 300px; }
+  .phase .st { display: flex; justify-content: space-between; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+  .phase.active .st .led { color: var(--sig); }
+  .phase h3 { font-family: var(--cond); font-weight: 900; font-stretch: 70%; text-transform: uppercase; font-size: clamp(1.8rem, 2.6vw, 2.6rem); line-height: 0.92; margin-top: auto; }
+  html[lang="ko"] .phase h3 { font-stretch: 100%; font-size: clamp(1.5rem, 2vw, 2rem); }
+  .phase p { font-family: var(--cond); font-stretch: 92%; font-size: 0.98rem; line-height: 1.6; color: var(--mute); }
+  .phase.active { border-color: rgba(61,255,154,0.45); box-shadow: inset 0 0 40px -20px var(--sig); }
+
+  /* COMMS (follow) */
+  .comms { display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px; }
+  .comms-copy { padding: clamp(20px, 3vw, 36px); display: flex; flex-direction: column; justify-content: space-between; gap: 30px; }
+  .comms-copy p { font-family: var(--cond); font-stretch: 92%; font-size: 1.1rem; line-height: 1.6; color: var(--mute); max-width: 44ch; }
+  .terminal { padding: 6px 0; }
+  .term-line { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 16px 16px; border-bottom: 1px dashed var(--line); text-decoration: none; transition: background 0.2s, padding 0.3s var(--ease); }
+  .term-line:last-child { border-bottom: none; }
+  .term-line .p { color: var(--sig); }
+  .term-line .h { font-family: var(--cond); font-weight: 700; font-stretch: 85%; font-size: clamp(1.4rem, 2.6vw, 2.2rem); letter-spacing: 0.01em; }
+  .term-line .s { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+  a.term-line:hover { background: var(--sig-dim); padding-left: 24px; }
+  a.term-line:hover .s { color: var(--sig); }
+  .term-line.off { opacity: 0.4; }
+
+  footer { border-top: 1px solid var(--line-2); padding: 16px var(--pad); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+  footer b { color: var(--text); font-weight: 500; }
+
+  .progress { position: fixed; left: 0; top: calc(var(--hud-h) - 2px); height: 2px; width: 100%; background: var(--sig); transform-origin: left; transform: scaleX(0); z-index: 600; box-shadow: 0 0 8px var(--sig); }
 
   /* ── RESPONSIVE ── */
-  @media (max-width: 768px) {
-    nav { padding: 16px 24px; }
-    .nav-links { display: none; }
-    .section-inner { padding: 70px 24px; }
-    .mission-grid { grid-template-columns: 1fr; gap: 48px; }
-    .pillars-grid { grid-template-columns: 1fr; }
-    .pillar { border-right: none; border-bottom: 1px solid rgba(200,169,110,0.12); }
-    .offering-item { grid-template-columns: 1fr; gap: 12px; }
-    .offering-arrow { display: none; }
-    .follow-inner { grid-template-columns: 1fr; gap: 48px; }
-    footer { flex-direction: column; gap: 16px; text-align: center; }
-    .timeline::before { display: none; }
-    .timeline-item { grid-template-columns: 1fr; }
-    .timeline-marker { display: none; }
-    .nav-links { display: none; }
-    .nav-toggle { display: flex; }
+  @media (max-width: 1180px) {
+    .console { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto; }
+    .c-map { grid-column: 1 / -1; grid-row: 1; min-height: 62svh; }
+    .c-left { grid-column: 1; grid-row: 2; }
+    .c-right { grid-column: 2; grid-row: 2; }
+    .c-strip { grid-row: 3; }
+    .assets { grid-template-columns: repeat(2, 1fr); }
+    .phases { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .hud { grid-template-columns: auto 1fr auto; }
+    .hud-nav { display: none; }
+    .hud-menu { display: inline-block; }
+    .utc { display: none; }
+    .classbar span:nth-child(n+2) { display: none; }
+    .brief, .comms { grid-template-columns: 1fr; }
+    .rules { grid-template-columns: 1fr; }
+    .rule { min-height: 260px; }
+    .feed-head { display: none; }
+    .report-row { grid-template-columns: 1fr auto; grid-template-areas: "ch date" "ttl ttl" "go go"; gap: 8px 12px; }
+    .report-row .ch { grid-area: ch; } .report-row .date { grid-area: date; text-align: right; }
+    .report-row .ttl { grid-area: ttl; } .report-row .go { grid-area: go; text-align: left; }
+    .sec-h { grid-template-columns: 1fr; gap: 6px; }
+    .sec-rule, .sec-meta { display: none; }
+  }
+  @media (max-width: 640px) {
+    .console { grid-template-columns: 1fr; padding-top: calc(var(--hud-h) + 18px + 10px); }
+    .c-map { min-height: 74svh; }
+    .c-left, .c-right { grid-column: 1; }
+    .c-right { grid-row: 3; } .c-strip { grid-row: 4; }
+    .headline { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .headline .tag { text-align: left; }
+    .map-legend { display: none; }
+    .c-strip { grid-template-columns: auto 1fr; }
+    .c-strip .down { display: none; }
+    .assets, .phases { grid-template-columns: 1fr; }
+    .asset { min-height: 320px; }
+    .directive { height: 200vh; }
   }
 
-  /* ── SCROLL PROGRESS BAR ── */
-  .scroll-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 2px;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent), #fff);
-    z-index: 300;
-    will-change: width;
-  }
-
-  /* ── CURSOR GLOW (pointer devices only) ── */
-  .cursor-glow {
-    position: fixed;
-    width: 460px;
-    height: 460px;
-    left: -1000px;
-    top: -1000px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(200,169,110,0.07), transparent 70%);
-    pointer-events: none;
-    z-index: 2;
-    transform: translate(-50%, -50%);
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    will-change: left, top, opacity;
-  }
-  .cursor-glow.active { opacity: 1; }
-
-  /* ── SCROLL REVEAL (visible by default; JS opts in) ── */
-  html.js .reveal {
-    opacity: 0;
-    transform: translateY(64px) scale(0.94);
-    filter: blur(8px);
-    transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1), filter 0.9s cubic-bezier(0.16,1,0.3,1);
-  }
-  html.js .reveal.in-view {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-  html.js .pillars-grid .reveal:nth-child(2) { transition-delay: 0.1s; }
-  html.js .pillars-grid .reveal:nth-child(3) { transition-delay: 0.2s; }
-  html.js .offerings-list .reveal:nth-child(2) { transition-delay: 0.08s; }
-  html.js .offerings-list .reveal:nth-child(3) { transition-delay: 0.16s; }
-  html.js .offerings-list .reveal:nth-child(4) { transition-delay: 0.24s; }
-  html.js .timeline .reveal:nth-child(2) { transition-delay: 0.1s; }
-  html.js .timeline .reveal:nth-child(3) { transition-delay: 0.2s; }
-  html.js .timeline .reveal:nth-child(4) { transition-delay: 0.3s; }
-  html.js .follow-inner .reveal:nth-child(2) { transition-delay: 0.12s; }
-
-  /* ── SECTION SCROLL ANCHORS ── */
-  section[id] { scroll-margin-top: 96px; }
-
-  /* ── GLOBE ROTATION ── */
-  html.js .globe-rotate {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: globeSpin 50s linear infinite;
-  }
-  @keyframes globeSpin { to { transform: rotate(360deg); } }
-
-  /* ── PILLAR TILT ── */
-  .pillar { transition: background 0.3s, transform 0.25s ease, box-shadow 0.4s ease; transform-style: preserve-3d; will-change: transform; }
-
-  /* ── MAGNETIC BUTTONS ── */
-  .btn { will-change: transform; }
-
-  /* ── NAV ACTIVE LINK ── */
-  .nav-links a { position: relative; }
-  .nav-links a::after {
-    content: '';
-    position: absolute;
-    left: 0; bottom: -4px;
-    width: 0%;
-    height: 1px;
-    background: var(--accent);
-    transition: width 0.3s ease;
-  }
-  .nav-links a:hover::after,
-  .nav-links a.active::after { width: 100%; }
-  .nav-links a.active { color: var(--white); }
-
-  /* ── MOBILE NAV TOGGLE ── */
-  .nav-toggle {
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    width: 32px;
-    height: 32px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-  }
-  @media (min-width: 769px) {
-    .nav-toggle { display: none; }
-  }
-  .nav-toggle span {
-    display: block;
-    height: 1px;
-    width: 100%;
-    background: var(--white);
-    transition: transform 0.3s ease, opacity 0.3s ease;
-  }
-  .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-  .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-  .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-
-  @media (max-width: 768px) {
-    .nav-links {
-      position: fixed;
-      inset: 0;
-      top: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 32px;
-      background: rgba(10,10,10,0.98);
-      backdrop-filter: blur(16px);
-      transform: translateY(-100%);
-      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
-      z-index: 99;
-    }
-    .nav-links.open { transform: translateY(0); }
-    .nav-links a { font-size: 1rem; }
-  }
-
-  /* ── BACK TO TOP ── */
-  .back-to-top {
-    position: fixed;
-    right: 28px;
-    bottom: 28px;
-    width: 48px;
-    height: 48px;
-    border: 1px solid rgba(200,169,110,0.3);
-    background: rgba(10,10,10,0.85);
-    backdrop-filter: blur(8px);
-    color: var(--accent);
-    font-size: 1rem;
-    cursor: pointer;
-    z-index: 150;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(12px);
-    transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
-  }
-  .back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
-  .back-to-top:hover { border-color: var(--accent); }
-
-  /* ── AMBIENT AURORA (ever-present drift, brand-toned) ── */
-  .aurora {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .aurora span {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(90px);
-    opacity: 0.1;
-  }
-  .aurora span:nth-child(1) {
-    width: 640px; height: 640px;
-    top: -12%; left: 8%;
-    background: radial-gradient(circle, var(--accent), transparent 70%);
-    animation: driftA 26s ease-in-out infinite;
-  }
-  .aurora span:nth-child(2) {
-    width: 520px; height: 520px;
-    bottom: -10%; right: 6%;
-    background: radial-gradient(circle, #ffffff, transparent 70%);
-    animation: driftB 32s ease-in-out infinite;
-  }
-  .aurora span:nth-child(3) {
-    width: 420px; height: 420px;
-    top: 40%; left: 55%;
-    background: radial-gradient(circle, var(--accent), transparent 70%);
-    animation: driftC 22s ease-in-out infinite;
-  }
-  @keyframes driftA {
-    0%, 100% { transform: translate(0,0) scale(1); }
-    50% { transform: translate(60px,80px) scale(1.15); }
-  }
-  @keyframes driftB {
-    0%, 100% { transform: translate(0,0) scale(1); }
-    50% { transform: translate(-70px,-50px) scale(1.1); }
-  }
-  @keyframes driftC {
-    0%, 100% { transform: translate(0,0) scale(1); }
-    50% { transform: translate(-40px,60px) scale(0.9); }
-  }
-
-  /* ── ANIMATED GRID PAN ── */
-  html.js body::before {
-    animation: gridPan 40s linear infinite;
-  }
-  @keyframes gridPan {
-    to { background-position: 80px 80px, 80px 80px; }
-  }
-
-  /* ── LIVE PULSE INDICATOR ── */
-  .live-pulse {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .live-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #ff2d2d;
-    box-shadow: 0 0 0 0 rgba(255,45,45,0.6);
-    animation: livePulse 2s ease-out infinite;
-  }
-  @keyframes livePulse {
-    0% { box-shadow: 0 0 0 0 rgba(255,45,45,0.6); }
-    70% { box-shadow: 0 0 0 10px rgba(255,45,45,0); }
-    100% { box-shadow: 0 0 0 0 rgba(255,45,45,0); }
-  }
-
-  /* ── MARQUEE TICKER ── */
-  .ticker {
-    position: relative;
-    z-index: 1;
-    border-top: 1px solid rgba(200,169,110,0.2);
-    border-bottom: 1px solid rgba(200,169,110,0.2);
-    background: rgba(200,169,110,0.03);
-    overflow: hidden;
-    padding: 18px 0;
-    white-space: nowrap;
-  }
-  .ticker-track {
-    display: inline-flex;
-    animation: tickerScroll 32s linear infinite;
-  }
-  .ticker-track span {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    padding: 0 28px;
-    display: inline-flex;
-    align-items: center;
-    gap: 28px;
-  }
-  .ticker-track span::after { content: '◆'; color: var(--accent); font-size: 0.6rem; }
-  @keyframes tickerScroll {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-
-  /* ── CUSTOM CURSOR (fine pointer + motion allowed) ── */
-  html.custom-cursor, html.custom-cursor * { cursor: none !important; }
-  .cursor-dot, .cursor-ring {
-    position: fixed;
-    left: 0; top: 0;
-    pointer-events: none;
-    z-index: 400;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-  .cursor-dot {
-    width: 6px;
-    height: 6px;
-    background: var(--white);
-    mix-blend-mode: difference;
-  }
-  .cursor-ring {
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--accent);
-    will-change: left, top, width, height;
-    transition: opacity 0.3s ease, width 0.25s ease, height 0.25s ease, border-color 0.25s ease;
-  }
-  .cursor-dot.active, .cursor-ring.active { opacity: 1; }
-  .cursor-ring.hovering {
-    width: 64px;
-    height: 64px;
-    border-color: #fff;
-    background: rgba(200,169,110,0.08);
-  }
-
-  /* ── HERO PARALLAX (wrappers carry scroll transform; inner elements keep their own animations) ── */
-  html.js .globe-parallax,
-  html.js .hero-copy-parallax {
-    will-change: transform;
-  }
-  html.js .hero { will-change: opacity; }
-
-  /* ── REDUCED MOTION ── */
   @media (prefers-reduced-motion: reduce) {
-    html.js .reveal { opacity: 1; transform: none; filter: none; transition: none; }
-    .globe-container { animation: none; }
-    html.js .globe-rotate { animation: none; }
-    .cursor-glow { display: none; }
-    .btn, .pillar { transition: none !important; }
     html { scroll-behavior: auto; }
-    .aurora span, .live-dot, .ticker-track { animation: none !important; }
-    html.js body::before { animation: none !important; }
-    .cursor-dot, .cursor-ring { display: none !important; }
-    html.custom-cursor, html.custom-cursor * { cursor: auto !important; }
-  }
-
-  @media (hover: none), (pointer: coarse) {
-    .cursor-dot, .cursor-ring { display: none !important; }
+    .led.blink::before, .boot pre .cur { animation: none; }
+    html.js .rv { opacity: 1; transform: none; }
+    .directive { height: auto; }
+    .directive-pin { position: static; height: auto; padding-block: 110px; }
+    .directive-text .w { opacity: 1; }
+    .map-wrap video { display: none; }
   }
 </style>
 </head>
 <body>
 
-<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-<div class="scroll-progress" id="scrollProgress"></div>
-<div class="cursor-glow" id="cursorGlow"></div>
-<div class="cursor-ring" id="cursorRing"></div>
-<div class="cursor-dot" id="cursorDot"></div>
+<div class="scan" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
-<!-- NAV -->
-<nav>
-  <div class="nav-logo">NOPS</div>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="#mission" data-en="Mission" data-kr="미션">Mission</a></li>
-    <li><a href="#pillars" data-en="Principles" data-kr="핵심 가치">Principles</a></li>
-    <li><a href="#offerings" data-en="Content" data-kr="콘텐츠">Content</a></li>
-    <li><a href="#roadmap" data-en="Roadmap" data-kr="로드맵">Roadmap</a></li>
-    <li><a href="#follow" data-en="Follow" data-kr="팔로우">Follow</a></li>
+<!-- BOOT SEQUENCE -->
+<div class="boot" id="boot" aria-hidden="true"><pre id="bootLog"></pre></div>
+
+<!-- HUD -->
+<header class="hud">
+  <a href="#top" class="hud-logo" aria-label="NOPS home"><b>NOPS</b><span data-en="// Global desk" data-kr="// 글로벌 데스크">// Global desk</span></a>
+  <ul class="hud-nav" id="hudNav">
+    <li><a href="#brief"><b>01</b><span data-en="Brief" data-kr="브리핑">Brief</span></a></li>
+    <li><a href="#protocol"><b>02</b><span data-en="Protocol" data-kr="원칙">Protocol</span></a></li>
+    <li><a href="#assets"><b>03</b><span data-en="Assets" data-kr="콘텐츠">Assets</span></a></li>
+    <li><a href="#feed"><b>04</b><span data-en="Intel feed" data-kr="보도">Intel feed</span></a></li>
+    <li><a href="#phases"><b>05</b><span data-en="Phases" data-kr="로드맵">Phases</span></a></li>
+    <li><a href="#comms"><b>06</b><span data-en="Comms" data-kr="팔로우">Comms</span></a></li>
   </ul>
-  <button class="lang-toggle" id="langToggle" onclick="toggleLang()">한국어</button>
-  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
-    <span></span><span></span><span></span>
-  </button>
+  <div class="hud-right">
+    <span class="utc"><i>UTC</i><span id="utc">--:--:--</span></span>
+    <button class="hud-btn" id="langToggle" type="button" aria-label="Switch language">한국어</button>
+    <button class="hud-btn hud-menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" data-en="Menu" data-kr="메뉴">Menu</button>
+  </div>
+</header>
+<div class="classbar" aria-hidden="true"><span>Open source</span><span>//</span><span>Fact-based</span><span>//</span><span>No opinion</span></div>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Sections">
+  <a href="#brief"><small>01</small><span data-en="Brief" data-kr="브리핑">Brief</span></a>
+  <a href="#protocol"><small>02</small><span data-en="Protocol" data-kr="원칙">Protocol</span></a>
+  <a href="#assets"><small>03</small><span data-en="Assets" data-kr="콘텐츠">Assets</span></a>
+  <a href="#feed"><small>04</small><span data-en="Intel feed" data-kr="보도">Intel feed</span></a>
+  <a href="#phases"><small>05</small><span data-en="Phases" data-kr="로드맵">Phases</span></a>
+  <a href="#comms"><small>06</small><span data-en="Comms" data-kr="팔로우">Comms</span></a>
 </nav>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="globe-parallax">
-  <div class="globe-container">
-    <svg class="globe-svg" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="globeGrad" cx="40%" cy="35%">
-          <stop offset="0%" stop-color="#c0c0c0" stop-opacity="0.12"/>
-          <stop offset="100%" stop-color="#0a0a0a" stop-opacity="0"/>
-        </radialGradient>
-        <clipPath id="globeClip">
-          <ellipse cx="260" cy="110" rx="238" ry="104"/>
-        </clipPath>
-      </defs>
-      <!-- Outer ring -->
-      <ellipse cx="260" cy="110" rx="240" ry="106" fill="none" stroke="#c0c0c0" stroke-width="0.8" opacity="0.6"/>
-      <ellipse cx="260" cy="110" rx="238" ry="104" fill="url(#globeGrad)"/>
-      <!-- Longitude lines -->
-      <g class="globe-rotate" clip-path="url(#globeClip)" fill="none" stroke="#c0c0c0" stroke-width="0.5" opacity="0.3">
-        <ellipse cx="260" cy="110" rx="40" ry="104"/>
-        <ellipse cx="260" cy="110" rx="100" ry="104"/>
-        <ellipse cx="260" cy="110" rx="160" ry="104"/>
-        <ellipse cx="260" cy="110" rx="238" ry="104"/>
-        <ellipse cx="260" cy="110" rx="100" ry="104" transform="rotate(50 260 110)"/>
-        <ellipse cx="260" cy="110" rx="160" ry="104" transform="rotate(25 260 110)"/>
-      </g>
-      <!-- Latitude lines -->
-      <g clip-path="url(#globeClip)" fill="none" stroke="#c0c0c0" stroke-width="0.5" opacity="0.3">
-        <ellipse cx="260" cy="110" rx="238" ry="20"/>
-        <ellipse cx="260" cy="84"  rx="220" ry="16"/>
-        <ellipse cx="260" cy="136" rx="220" ry="16"/>
-        <ellipse cx="260" cy="58"  rx="170" ry="12"/>
-        <ellipse cx="260" cy="162" rx="170" ry="12"/>
-        <ellipse cx="260" cy="36"  rx="110" ry="8"/>
-        <ellipse cx="260" cy="184" rx="110" ry="8"/>
-      </g>
-      <!-- NOPS label -->
-      <text x="260" y="124" text-anchor="middle" font-family="'Playfair Display', serif" font-size="58" font-weight="900" fill="#f5f5f5" opacity="0.95" letter-spacing="8">NOPS</text>
-      <!-- Arced text top -->
-      <path id="topArc" d="M 60,110 A 200,80 0 0,1 460,110" fill="none"/>
-      <text font-family="'DM Mono', monospace" font-size="8" fill="#c0c0c0" letter-spacing="4" opacity="0.85">
-        <textPath href="#topArc" startOffset="12%">NO OPINIONS SOCIETY</textPath>
-      </text>
-      <!-- Arced text bottom -->
-      <path id="botArc" d="M 60,112 A 200,80 0 0,0 460,112" fill="none"/>
-      <text font-family="'DM Mono', monospace" font-size="8" fill="#c0c0c0" letter-spacing="4" opacity="0.85">
-        <textPath href="#botArc" startOffset="8%">NO OPPOSITIONS SOCIETY</textPath>
-      </text>
-    </svg>
-  </div>
-  </div>
+<main id="top">
 
-  <div class="hero-copy-parallax">
-  <p class="hero-eyebrow"><span class="live-pulse"><span class="live-dot"></span>LIVE</span> &nbsp;·&nbsp; English · 한국어 · 日本語 · Русский · 中文</p>
-  <h1 class="hero-title">
-    <span data-en="Facts," data-kr="사실만,">Facts,</span>
-    <span data-en="not opinions." data-kr="의견은 없습니다.">not opinions.</span>
-  </h1>
-  <p class="hero-subtitle" data-en="NOPS is an independent media organization dedicated to delivering pure, fact-based information — who, where, when, what, why, and how — free from editorial opinion or political opposition." data-kr="NOPS는 누가, 어디서, 언제, 무엇을, 왜, 어떻게라는 순수한 사실 기반 정보를 전달하는 독립 미디어 조직입니다. 편집 의견이나 정치적 반대 없이.">
-    NOPS is an independent media organization dedicated to delivering pure, fact-based information — who, where, when, what, why, and how — free from editorial opinion or political opposition.
-  </p>
-  <div class="hero-cta">
-    <a href="#mission" class="btn btn-primary" data-en="Our Mission" data-kr="우리의 미션">Our Mission</a>
-    <a href="#follow" class="btn btn-outline" data-en="Follow on Instagram" data-kr="인스타그램 팔로우">Follow on Instagram</a>
-  </div>
-  </div>
-</section>
-
-<!-- TICKER -->
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <span>POLITICS</span><span>CONFLICT</span><span>ECONOMY</span><span>DIPLOMACY</span><span>SOCIETY</span><span>MILITARY</span><span>INTEL</span>
-    <span>POLITICS</span><span>CONFLICT</span><span>ECONOMY</span><span>DIPLOMACY</span><span>SOCIETY</span><span>MILITARY</span><span>INTEL</span>
-  </div>
-</div>
-
-<!-- MISSION -->
-<section class="mission" id="mission">
-  <div class="section-inner">
-    <div class="mockup-card reveal" id="nopsMockup">
-      <div class="mockup-header">
-        <div class="mockup-logo" id="mockupLogo">NOPS</div>
-        <div class="mockup-type" id="mockupType">NEWS</div>
-        <div class="mockup-tag" id="mockupTag">POLITICS</div>
-      </div>
-      <div class="mission-text">
-        <p class="section-label" data-en="Mission" data-kr="미션">Mission</p>
-        <h2 class="section-title" data-en="Bridging the gap between traditional media and new forms of media" data-kr="전통 미디어와 새로운 형태의 미디어 사이의 간격을 메우다">Bridging the gap between traditional media and new forms of media</h2>
-        <p data-en="Traditional news media is slow. Social media is noisy. NOPS exists in the space between — delivering the precision of journalism at the speed of a social post." data-kr="전통 언론은 느립니다. 소셜 미디어는 시끄럽습니다. NOPS는 그 사이에 존재합니다 — 소셜 포스트의 속도로 저널리즘의 정밀함을 전달합니다.">Traditional news media is slow. Social media is noisy. NOPS exists in the space between — delivering the precision of journalism at the speed of a social post.</p>
-        <p data-en="Every report follows a strict factual framework. No editorials. No agendas. No spin." data-kr="모든 보도는 엄격한 사실 기반 프레임워크를 따릅니다. 사설 없음. 의도 없음. 왜곡 없음.">Every report follows a strict factual framework. No editorials. No agendas. No spin.</p>
-        <p data-en="We publish in English for a global international audience and in Korean, with plans to expand into Japanese, Russian, and Chinese." data-kr="우리는 글로벌 독자를 위해 영어와 한국어로 발행하며, 일본어, 러시아어, 중국어로 확장할 계획입니다.">We publish in English for a global international audience and in Korean, with plans to expand into Japanese, Russian, and Chinese.</p>
+<!-- CONSOLE -->
+<section class="console" id="console">
+  <div class="c-left">
+    <div class="panel rv">
+      <div class="panel-h"><b data-en="Sitrep" data-kr="상황 보고">Sitrep</b><span class="led blink" style="--c:var(--alert)" data-en="Live" data-kr="실시간">Live</span></div>
+      <div class="sitrep">
+        <p data-en="NOPS is an independent media organization delivering pure, fact-based information — free from editorial opinion or political opposition." data-kr="NOPS는 편집 의견이나 정치적 반대 없이, 순수한 사실 기반 정보를 전달하는 독립 미디어 조직입니다.">NOPS is an independent media organization delivering pure, fact-based information — free from editorial opinion or political opposition.</p>
       </div>
     </div>
-
-    <script>
-      const categories = [
-        { label: 'POLITICS',  type: 'NEWS',  color: '#ffffff', logoText: '#000' },
-        { label: 'CONFLICT',  type: 'NEWS',  color: '#ff2d2d', logoText: '#fff' },
-        { label: 'ECONOMY',   type: 'NEWS',  color: '#00c853', logoText: '#000' },
-        { label: 'DIPLOMACY', type: 'NEWS',  color: '#b44fff', logoText: '#fff' },
-        { label: 'SOCIETY',   type: 'NEWS',  color: '#ff8c00', logoText: '#000' },
-        { label: 'MILITARY',  type: 'NEWS',  color: '#6b8c3e', logoText: '#fff' },
-        { label: 'INTEL',     type: 'INTEL', color: '#39ff14', logoText: '#000' },
-      ];
-      let idx = 0;
-      function cycleMockup() {
-        const cat  = categories[idx];
-        const card = document.getElementById('nopsMockup');
-        const logo = document.getElementById('mockupLogo');
-        const type = document.getElementById('mockupType');
-        const tag  = document.getElementById('mockupTag');
-
-        card.style.borderColor = cat.color;
-        card.style.boxShadow   = `0 0 28px ${cat.color}22`;
-        logo.style.background  = cat.color;
-        logo.style.color       = cat.logoText;
-        type.style.color       = cat.color;
-        tag.style.borderColor  = cat.color;
-        tag.style.color        = cat.color;
-        tag.textContent        = cat.label;
-        type.textContent       = cat.type;
-
-        idx = (idx + 1) % categories.length;
-      }
-      cycleMockup();
-      setInterval(cycleMockup, 2000);
-    </script>
+    <div class="panel rv">
+      <div class="panel-h"><b data-en="Reporting check" data-kr="보도 체크">Reporting check</b><span>6W</span></div>
+      <ul class="sixw" id="sixW">
+        <li data-en="Who" data-kr="누가">Who</li><li data-en="Where" data-kr="어디서">Where</li>
+        <li data-en="When" data-kr="언제">When</li><li data-en="What" data-kr="무엇을">What</li>
+        <li data-en="Why" data-kr="왜">Why</li><li data-en="How" data-kr="어떻게">How</li>
+      </ul>
+    </div>
+    <div class="panel rv">
+      <div class="panel-h"><b data-en="Language nodes" data-kr="언어 노드">Language nodes</b><span>6</span></div>
+      <dl class="kv">
+        <dt>EN</dt><dd><span class="led" data-en="Live" data-kr="운영 중">Live</span></dd>
+        <dt>KR</dt><dd><span class="led" data-en="Live" data-kr="운영 중">Live</span></dd>
+        <dt>JP</dt><dd><span class="led off" data-en="Planned" data-kr="예정">Planned</span></dd>
+        <dt>ZH</dt><dd><span class="led off" data-en="Planned" data-kr="예정">Planned</span></dd>
+        <dt>RU</dt><dd><span class="led off" data-en="Planned" data-kr="예정">Planned</span></dd>
+        <dt>ES</dt><dd><span class="led off" data-en="Planned" data-kr="예정">Planned</span></dd>
+      </dl>
+    </div>
   </div>
-</section>
 
-<!-- MANIFESTO -->
-<section class="manifesto">
-  <div class="manifesto-inner">
-    <blockquote class="reveal" data-en="Opinion Creates Opposition, Opposition Creates Conflict. What if there is no Opinion?" data-kr="의견은 반대를 만들고, 반대는 갈등을 만듭니다. 만약 의견이 없다면 어떨까요?">
-      Opinion Creates Opposition, Opposition Creates Conflict. What if there is no Opinion?
-    </blockquote>
-  </div>
-</section>
-
-<!-- PILLARS -->
-<section class="pillars" id="pillars">
-  <div class="section-inner">
-    <p class="section-label" data-en="Core Values" data-kr="핵심 가치">Core Values</p>
-    <h2 class="section-title" data-en="The NOPS Standard" data-kr="NOPS의 기준">The NOPS Standard</h2>
-    <div class="pillars-grid">
-      <div class="pillar reveal" style="border-color: #ff2d2d; box-shadow: 0 0 16px rgba(255,45,45,0.1);">
-        <span class="pillar-num" style="color: rgba(255,45,45,0.15);">01</span>
-        <span class="pillar-icon">⬛</span>
-        <h3 style="color:#ff2d2d;">No Opinions</h3>
-        <p data-en="We report what happened, not what we think about it. Every piece is stripped of commentary, conjecture, and bias — just the verifiable record." data-kr="우리는 일어난 일을 보도합니다, 우리의 생각이 아닙니다. 모든 기사는 논평, 추측, 편견 없이 — 오직 검증 가능한 사실만 담습니다.">We report what happened, not what we think about it. Every piece is stripped of commentary, conjecture, and bias — just the verifiable record.</p>
+  <div class="c-map panel rv">
+    <div class="panel-h"><b data-en="Global situation display" data-kr="글로벌 상황판">Global situation display</b><span id="mapMode" data-en="Equirectangular · 2° grid" data-kr="정거원통도법 · 2° 격자">Equirectangular · 2° grid</span></div>
+    <div class="map-wrap" id="mapWrap">
+      <img class="poster" src="media/hero-poster.jpg" alt="" aria-hidden="true" onerror="this.remove()">
+      <video id="heroVideo" muted loop playsinline preload="none" aria-hidden="true">
+        <source src="media/hero.webm" type="video/webm">
+        <source src="media/hero.mp4" type="video/mp4">
+      </video>
+      <canvas id="map" aria-label="World map showing NOPS language nodes and reported events" role="img"></canvas>
+      <div class="map-legend" aria-hidden="true">
+        <div><i style="background:var(--sig)"></i><span data-en="Language node · live" data-kr="언어 노드 · 운영">Language node · live</span></div>
+        <div><i style="border:1px solid var(--mute)"></i><span data-en="Language node · planned" data-kr="언어 노드 · 예정">Language node · planned</span></div>
+        <div><i style="background:var(--alert)"></i><span data-en="Reported event" data-kr="보도된 사건">Reported event</span></div>
       </div>
-      <div class="pillar reveal" style="border-color: #00c853; box-shadow: 0 0 16px rgba(0,200,83,0.1);">
-        <span class="pillar-num" style="color: rgba(0,200,83,0.15);">02</span>
-        <span class="pillar-icon">◈</span>
-        <h3 style="color:#00c853;">No Opposition</h3>
-        <p data-en="We do not take sides. Political parties, ideologies, and movements are reported as they act — not as heroes or villains in our narrative." data-kr="우리는 편을 가르지 않습니다. 정당, 이념, 사회 운동을 우리의 서사 속 영웅이나 악당으로 묘사하지 않으며, 오직 그들의 행동을 있는 그대로 전달합니다.">We do not take sides. Political parties, ideologies, and movements are reported as they act — not as heroes or villains in our narrative.</p>
-      </div>
-      <div class="pillar reveal" style="border-color: #b44fff; box-shadow: 0 0 16px rgba(180,79,255,0.1);">
-        <span class="pillar-num" style="color: rgba(180,79,255,0.15);">03</span>
-        <span class="pillar-icon">◉</span>
-        <h3 style="color:#b44fff;">Full Context</h3>
-        <p data-en="Breaking news without context misleads. We provide historical background, expert frameworks, and verified data to make facts truly comprehensible." data-kr="맥락 없는 속보는 오해를 낳습니다. 우리는 사실을 진정으로 이해할 수 있도록 역사적 배경, 전문가 프레임워크, 검증된 데이터를 제공합니다.">Breaking news without context misleads. We provide historical background, expert frameworks, and verified data to make facts truly comprehensible.</p>
+      <div class="map-readout" id="readout" aria-hidden="true"><span>LAT</span> --.--° &nbsp;<span>LON</span> ---.--°<br><span>SCAN</span> 000°</div>
+      <div class="map-tip" id="mapTip" role="status"></div>
+      <div class="headline">
+        <h1 id="heroTitle" aria-label="Facts, not opinions.">
+          <span class="l"><span data-split data-en="Facts," data-kr="사실만,">Facts,</span></span>
+          <span class="l"><span data-split data-en="not" data-kr="의견은">not</span> <span data-split data-en="opinions." data-kr="없습니다.">opinions.</span></span>
+        </h1>
+        <div class="tag"><span data-en="Who · Where · When" data-kr="누가 · 어디서 · 언제">Who · Where · When</span><br><span data-en="What · Why · How" data-kr="무엇을 · 왜 · 어떻게">What · Why · How</span></div>
       </div>
     </div>
   </div>
-</section>
 
-<!-- OFFERINGS -->
-<section class="offerings" id="offerings">
-  <div class="section-inner">
-    <p class="section-label" data-en="Content" data-kr="콘텐츠">Content</p>
-    <h2 class="section-title" data-en="What we publish" data-kr="우리가 발행하는 것">What we publish</h2>
-    <div class="offerings-list">
-      <div class="offering-item reveal">
-        <div class="offering-tag">Instagram</div>
-        <div class="offering-text">
-          <h3>NOPS News</h3>
-          <p data-en='Precise, unbiased reporting on Politics, International Relations, Economics, Trade, Society, Diplomacy, and Military affairs. Every report is guided strictly by six questions: How, Why, When, Who, Where, and What — with no editorializing, no "We think," no "Right vs. Wrong" narratives.' data-kr='정치, 국제 관계, 경제, 무역, 사회, 외교, 군사 분야에 대한 정확하고 편견 없는 보도입니다. 모든 보도는 여섯 가지 질문(어떻게, 왜, 언제, 누가, 어디서, 무엇을)으로 엄격히 구성되며, 사설, "우리 생각", "옳고 그름" 서사는 배제됩니다.'>Precise, unbiased reporting on Politics, International Relations, Economics, Trade, Society, Diplomacy, and Military affairs. Every report is guided strictly by six questions: How, Why, When, Who, Where, and What — with no editorializing, no "We think," no "Right vs. Wrong" narratives.</p>
-          <p style="margin-top: 10px; font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.08em; color: var(--text-muted); line-height: 1.9;">#NOPS_CONFLICT &nbsp;#NOPS_SOCIETY &nbsp;#NOPS_DIPLOMACY &nbsp;#NOPS_MILITARY &nbsp;#NOPS_ECONOMY &nbsp;#NOPS_POLITICS</p>
-        </div>
-        <div class="offering-arrow">→</div>
-      </div>
-      <div class="offering-item reveal">
-        <div class="offering-tag">Instagram</div>
-        <div class="offering-text">
-          <h3>NOPS_INTEL</h3>
-          <p data-en="Raw evidence — footage, interviews, testimonies, and technical breakdowns — enabling a deeper, direct understanding of global issues without intermediary interpretation." data-kr="영상, 인터뷰, 증언, 기술적 분석 등 원본 증거를 제공하여 중간 해석 없이 글로벌 이슈를 더 깊고 직접적으로 이해할 수 있도록 합니다.">Raw evidence — footage, interviews, testimonies, and technical breakdowns — enabling a deeper, direct understanding of global issues without intermediary interpretation.</p>
-        </div>
-        <div class="offering-arrow">→</div>
-      </div>
-      <div class="offering-item reveal" style="opacity: 0.5;">
-        <div class="offering-tag" data-en="Coming Soon" data-kr="출시 예정" style="opacity:0.6">Coming Soon</div>
-        <div class="offering-text">
-          <h3>NOPS_Report <span style="font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:0.15em; color:var(--accent); font-style:normal;">· Instagram</span></h3>
-          <p data-en="In-depth investigative and analytical reports published on Instagram. Bridging raw news and expert-level context." data-kr="인스타그램에 게재되는 심층 조사 및 분석 보고서입니다. 원시 뉴스와 전문가 수준의 맥락을 연결합니다.">In-depth investigative and analytical reports published on Instagram. Bridging raw news and expert-level context.</p>
-        </div>
-        <div class="offering-arrow" style="opacity:0.3">→</div>
-      </div>
-      <div class="offering-item reveal" style="opacity: 0.5;">
-        <div class="offering-tag" data-en="Coming Soon" data-kr="출시 예정" style="opacity:0.6">Coming Soon</div>
-        <div class="offering-text">
-          <h3>NOPS Map <span style="font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:0.15em; color:var(--accent); font-style:normal;">· $15/mo</span></h3>
-          <p data-en="An interactive global news map — click any country to visualize the major stories unfolding there, updated monthly." data-kr="인터랙티브 글로벌 뉴스 지도 — 국가를 클릭하면 해당 지역의 주요 뉴스를 시각화할 수 있으며, 매월 업데이트됩니다.">An interactive global news map — click any country to visualize the major stories unfolding there, updated monthly.</p>
-        </div>
-        <div class="offering-arrow" style="opacity:0.3">→</div>
-      </div>
+  <div class="c-right">
+    <div class="panel rv">
+      <div class="panel-h"><b data-en="World clock" data-kr="세계 시각">World clock</b><span id="clockDate"></span></div>
+      <ul class="clocks" id="clocks">
+        <li class="home" data-tz="Asia/Seoul"><span data-en="Seoul" data-kr="서울">Seoul</span><b>--:--</b></li>
+        <li data-tz="Asia/Tokyo"><span data-en="Tokyo" data-kr="도쿄">Tokyo</span><b>--:--</b></li>
+        <li data-tz="Asia/Shanghai"><span data-en="Beijing" data-kr="베이징">Beijing</span><b>--:--</b></li>
+        <li data-tz="Europe/Moscow"><span data-en="Moscow" data-kr="모스크바">Moscow</span><b>--:--</b></li>
+        <li data-tz="Europe/Brussels"><span data-en="Brussels" data-kr="브뤼셀">Brussels</span><b>--:--</b></li>
+        <li data-tz="Europe/London"><span data-en="London" data-kr="런던">London</span><b>--:--</b></li>
+        <li data-tz="America/New_York"><span data-en="Washington" data-kr="워싱턴">Washington</span><b>--:--</b></li>
+      </ul>
     </div>
+    <div class="panel rv">
+      <div class="panel-h"><b data-en="Channels" data-kr="채널">Channels</b><span>8</span></div>
+      <ul class="channels">
+        <li style="--c:#ffffff" data-en="Politics" data-kr="정치">Politics</li><li style="--c:#ff3b3b" data-en="Conflict" data-kr="분쟁">Conflict</li>
+        <li style="--c:#00c853" data-en="Economy" data-kr="경제">Economy</li><li style="--c:#b44fff" data-en="Diplomacy" data-kr="외교">Diplomacy</li>
+        <li style="--c:#ff8c00" data-en="Society" data-kr="사회">Society</li><li style="--c:#8fb84e" data-en="Military" data-kr="군사">Military</li>
+        <li style="--c:#00d4ff" data-en="Trade" data-kr="무역">Trade</li><li style="--c:#3dff9a" data-en="Intel" data-kr="인텔">Intel</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="c-strip panel rv">
+    <div class="lbl"><span class="led blink" style="--c:var(--alert)"></span><span data-en="Channel feed" data-kr="채널 피드">Channel feed</span></div>
+    <div class="feed" aria-hidden="true"><div class="feed-track" id="feedTrack"></div></div>
+    <a href="#directive" class="down"><span data-en="Scroll" data-kr="스크롤">Scroll</span> ↓</a>
   </div>
 </section>
 
-<!-- ROADMAP -->
-<section class="roadmap" id="roadmap">
-  <div class="section-inner">
-    <p class="section-label" data-en="Roadmap" data-kr="로드맵">Roadmap</p>
-    <h2 class="section-title" data-en="Where we are going" data-kr="우리가 나아가는 방향">Where we are going</h2>
-    <div class="timeline">
-      <div class="timeline-item reveal">
-        <div class="timeline-marker">
-          <div class="timeline-dot active"></div>
-          <div class="timeline-phase" data-en="Now" data-kr="현재">Now</div>
-        </div>
-        <div class="timeline-content">
-          <div class="timeline-date" data-en="Phase 01 · Launch" data-kr="1단계 · 런칭">Phase 01 · Launch</div>
-          <h3 data-en="NOPS News on Instagram" data-kr="인스타그램 NOPS News">NOPS News on Instagram</h3>
-          <p data-en="Establishing NOPS News on Instagram in English and Korean. Publishing precise, unbiased reporting across Politics, International Relations, Economics, Trade, Society, Diplomacy, and Military affairs." data-kr="영어와 한국어로 인스타그램에 NOPS News를 개설합니다. 정치, 국제 관계, 경제, 무역, 사회, 외교, 군사 분야에 걸쳐 정확하고 편견 없는 보도를 발행합니다.">Establishing NOPS News on Instagram in English and Korean. Publishing precise, unbiased reporting across Politics, International Relations, Economics, Trade, Society, Diplomacy, and Military affairs.</p>
-        </div>
-      </div>
-      <div class="timeline-item reveal">
-        <div class="timeline-marker">
-          <div class="timeline-dot"></div>
-          <div class="timeline-phase" data-en="Near" data-kr="근미래">Near</div>
-        </div>
-        <div class="timeline-content">
-          <div class="timeline-date" data-en="Phase 02 · Expansion" data-kr="2단계 · 확장">Phase 02 · Expansion</div>
-          <h3 data-en="Multilingual Growth" data-kr="다국어 확장">Multilingual Growth</h3>
-          <p data-en="Expand NOPS News into Chinese, Russian, Japanese, and Spanish — bringing fact-based, opinion-free reporting to a truly global audience." data-kr="NOPS News를 중국어, 러시아어, 일본어, 스페인어로 확장하여 진정한 글로벌 독자에게 사실 기반, 의견 없는 보도를 전달합니다.">Expand NOPS News into Chinese, Russian, Japanese, and Spanish — bringing fact-based, opinion-free reporting to a truly global audience.</p>
-        </div>
-      </div>
-      <div class="timeline-item reveal">
-        <div class="timeline-marker">
-          <div class="timeline-dot"></div>
-          <div class="timeline-phase" data-en="Near" data-kr="근미래">Near</div>
-        </div>
-        <div class="timeline-content">
-          <div class="timeline-date" data-en="Phase 03 · Report" data-kr="3단계 · 리포트">Phase 03 · Report</div>
-          <h3 data-en="NOPS Report" data-kr="NOPS 리포트">NOPS Report</h3>
-          <p data-en="Launch NOPS Report — in-depth investigative and analytical reporting that goes beyond the headlines, building NOPS into a credible, authoritative media institution." data-kr="NOPS Report를 출시합니다 — 헤드라인을 넘어서는 심층 조사 및 분석 보도로, NOPS를 신뢰할 수 있는 권위 있는 미디어 기관으로 구축합니다.">Launch NOPS Report — in-depth investigative and analytical reporting that goes beyond the headlines, building NOPS into a credible, authoritative media institution.</p>
-        </div>
-      </div>
-      <div class="timeline-item reveal" style="margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.08);">
-        <div class="timeline-marker">
-          <div class="timeline-dot"></div>
-          <div class="timeline-phase" data-en="Vision" data-kr="비전">Vision</div>
-        </div>
-        <div class="timeline-content">
-          <div class="timeline-date" data-en="Phase 04 · Institution" data-kr="4단계 · 기관화">Phase 04 · Institution</div>
-          <h3 data-en="News Media · NGO · Think Tank" data-kr="뉴스 미디어 · NGO · 싱크탱크">News Media · NGO · Think Tank</h3>
-          <p data-en="Ultimately, NOPS aims to become a news media, NGO, and think tank that shapes how information reaches and influences individuals, communities, societies, countries, and the world." data-kr="궁극적으로 NOPS는 개인, 커뮤니티, 사회, 국가, 그리고 세계에 정보가 전달되고 영향을 미치는 방식을 형성하는 뉴스 미디어, NGO, 싱크탱크가 되는 것을 목표로 합니다.">Ultimately, NOPS aims to become a news media, NGO, and think tank that shapes how information reaches and influences individuals, communities, societies, countries, and the world.</p>
+<!-- DIRECTIVE -->
+<section class="directive" id="directive">
+  <div class="directive-pin">
+    <div class="sec-h" style="margin-bottom:28px"><span class="sec-id">[00] <span data-en="Directive" data-kr="지침">Directive</span></span><span class="sec-rule"></span><span class="sec-meta">No Opinions Society · No Oppositions Society</span></div>
+    <p class="directive-text" id="directiveText"
+       data-en="Opinion creates opposition. Opposition creates conflict. What if there is no opinion?"
+       data-kr="의견은 반대를 만들고, 반대는 갈등을 만듭니다. 만약 의견이 없다면 어떨까요?">Opinion creates opposition. Opposition creates conflict. What if there is no opinion?</p>
+  </div>
+</section>
+
+<!-- BRIEF / MISSION -->
+<section id="brief" class="sec">
+  <div class="sec-h"><span class="sec-id">[01] <span data-en="Mission brief" data-kr="미션 브리핑">Mission brief</span></span><span class="sec-rule"></span><span class="sec-meta" data-en="Between slow media and noisy feeds" data-kr="느린 언론과 시끄러운 피드 사이">Between slow media and noisy feeds</span></div>
+  <h2 class="h2 rv" data-scramble data-en-html="Precision of journalism.<br><em>Speed</em> of a social post." data-kr-html="저널리즘의 정밀함.<br>소셜 포스트의 <em>속도.</em>" style="margin-bottom:36px">Precision of journalism.<br><em>Speed</em> of a social post.</h2>
+  <div class="brief">
+    <div class="panel brief-copy rv">
+      <p data-en="Traditional news media is slow. Social media is noisy. NOPS exists in the space between — delivering the precision of journalism at the speed of a social post." data-kr="전통 언론은 느립니다. 소셜 미디어는 시끄럽습니다. NOPS는 그 사이에 존재합니다 — 소셜 포스트의 속도로 저널리즘의 정밀함을 전달합니다.">Traditional news media is slow. Social media is noisy. NOPS exists in the space between — delivering the precision of journalism at the speed of a social post.</p>
+      <p data-en="Every report follows a strict factual framework. No editorials. No agendas. No spin." data-kr="모든 보도는 엄격한 사실 기반 프레임워크를 따릅니다. 사설 없음. 의도 없음. 왜곡 없음.">Every report follows a strict factual framework. No editorials. No agendas. No spin.</p>
+      <p data-en="We publish in English for a global audience and in Korean, with Japanese, Russian, Chinese, and Spanish to follow." data-kr="우리는 글로벌 독자를 위해 영어와 한국어로 발행하며, 일본어, 러시아어, 중국어, 스페인어로 확장할 예정입니다.">We publish in English for a global audience and in Korean, with Japanese, Russian, Chinese, and Spanish to follow.</p>
+    </div>
+    <div class="panel brief-out rv">
+      <div class="panel-h"><b data-en="Output format" data-kr="출력 형식">Output format</b><span id="postCat">—</span></div>
+      <div class="stage">
+        <div class="post" id="post" style="--c:#ffffff;--ci:#000">
+          <div class="post-head"><span class="post-logo">NOPS</span><span class="post-type" id="postType">NEWS</span><span class="post-tag" id="postTag">POLITICS</span></div>
+          <div class="post-body">
+            <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.7" aria-hidden="true">
+              <circle cx="100" cy="100" r="88"/>
+              <ellipse cx="100" cy="100" rx="88" ry="30"/><ellipse cx="100" cy="100" rx="88" ry="60"/>
+              <ellipse class="spin" cx="100" cy="100" rx="30" ry="88"/><ellipse class="spin" cx="100" cy="100" rx="60" ry="88"/><ellipse class="spin" cx="100" cy="100" rx="84" ry="88"/>
+              <line x1="12" y1="100" x2="188" y2="100"/><line x1="100" y1="12" x2="100" y2="188"/>
+              <circle cx="100" cy="100" r="3" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="post-foot"><span data-en="Who · Where · When · What · Why · How" data-kr="누가 · 어디서 · 언제 · 무엇을 · 왜 · 어떻게">Who · Where · When · What · Why · How</span><small id="postDate"></small></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FOLLOW -->
-<section class="follow" id="follow">
-  <div class="follow-inner">
-    <div class="reveal">
-      <p class="section-label" data-en="Follow" data-kr="팔로우">Follow</p>
-      <h2 class="section-title">Join the society</h2>
-      <p style="color: var(--text-muted); line-height: 1.9; margin-top: 16px; font-size: 0.95rem;" data-en="NOPS publishes daily across Instagram in Korean and English. Follow for real-time, fact-based coverage of global events — no spin, no noise." data-kr="NOPS는 한국어와 영어로 인스타그램에 매일 게시합니다. 실시간 사실 기반 글로벌 이슈 보도를 팔로우하세요 — 왜곡 없음, 소음 없음.">
-        NOPS publishes daily across Instagram in Korean and English. Follow for real-time, fact-based coverage of global events — no spin, no noise.
-      </p>
-    </div>
-    <div class="reveal">
-      <div class="follow-accounts">
-        <a href="https://instagram.com/nopsociety.en" class="account-link">
-          <div class="account-badge">EN</div>
-          <div class="account-handle">@nopsociety.en</div>
-          <div class="account-sub">Instagram →</div>
-        </a>
-        <a href="https://instagram.com/nopsociety.kr" class="account-link">
-          <div class="account-badge">KR</div>
-          <div class="account-handle">@nopsociety.kr</div>
-          <div class="account-sub">Instagram →</div>
-        </a>
-        <a href="#" class="account-link" style="opacity: 0.4; cursor: default;">
-          <div class="account-badge" style="opacity:0.5">YT</div>
-          <div class="account-handle" data-en="YouTube — Coming Soon" data-kr="유튜브 — 출시 예정" style="color: var(--text-muted)">YouTube — Coming Soon</div>
-        </a>
+<!-- PROTOCOL / PRINCIPLES -->
+<section id="protocol" class="sec">
+  <div class="sec-h"><span class="sec-id">[02] <span data-en="Protocol" data-kr="원칙">Protocol</span></span><span class="sec-rule"></span><span class="sec-meta" data-en="The NOPS standard" data-kr="NOPS의 기준">The NOPS standard</span></div>
+  <h2 class="h2 rv" data-scramble data-en-html="Three rules. <em>No exceptions.</em>" data-kr-html="세 가지 원칙. <em>예외 없음.</em>" style="margin-bottom:36px">Three rules. <em>No exceptions.</em></h2>
+  <div class="rules">
+    <article class="panel rule rv" style="--c:#ff3b3b"><span class="fill"></span>
+      <div class="rid"><span>Rule-01</span><span>01 / 03</span></div>
+      <h3 data-en="No opinions" data-kr="의견 없음">No opinions</h3>
+      <p data-en="We report what happened, not what we think about it. Every piece is stripped of commentary, conjecture, and bias — just the verifiable record." data-kr="우리는 일어난 일을 보도합니다, 우리의 생각이 아닙니다. 모든 기사는 논평, 추측, 편견 없이 — 오직 검증 가능한 사실만 담습니다.">We report what happened, not what we think about it. Every piece is stripped of commentary, conjecture, and bias — just the verifiable record.</p>
+    </article>
+    <article class="panel rule rv" style="--c:#00c853"><span class="fill"></span>
+      <div class="rid"><span>Rule-02</span><span>02 / 03</span></div>
+      <h3 data-en="No opposition" data-kr="반대 없음">No opposition</h3>
+      <p data-en="We do not take sides. Political parties, ideologies, and movements are reported as they act — not as heroes or villains in our narrative." data-kr="우리는 편을 가르지 않습니다. 정당, 이념, 사회 운동을 우리의 서사 속 영웅이나 악당으로 묘사하지 않으며, 오직 그들의 행동을 있는 그대로 전달합니다.">We do not take sides. Political parties, ideologies, and movements are reported as they act — not as heroes or villains in our narrative.</p>
+    </article>
+    <article class="panel rule rv" style="--c:#b44fff"><span class="fill"></span>
+      <div class="rid"><span>Rule-03</span><span>03 / 03</span></div>
+      <h3 data-en="Full context" data-kr="완전한 맥락">Full context</h3>
+      <p data-en="Breaking news without context misleads. We provide historical background, expert frameworks, and verified data to make facts truly comprehensible." data-kr="맥락 없는 속보는 오해를 낳습니다. 우리는 사실을 진정으로 이해할 수 있도록 역사적 배경, 전문가 프레임워크, 검증된 데이터를 제공합니다.">Breaking news without context misleads. We provide historical background, expert frameworks, and verified data to make facts truly comprehensible.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ASSETS / CONTENT -->
+<section id="assets" class="sec">
+  <div class="sec-h"><span class="sec-id">[03] <span data-en="Assets" data-kr="콘텐츠">Assets</span></span><span class="sec-rule"></span><span class="sec-meta" data-en="What we publish" data-kr="우리가 발행하는 것">What we publish</span></div>
+  <h2 class="h2 rv" data-scramble data-en-html="Four products. <em>One standard.</em>" data-kr-html="네 가지 콘텐츠. <em>하나의 기준.</em>" style="margin-bottom:36px">Four products. <em>One standard.</em></h2>
+  <div class="assets">
+    <a class="panel asset rv" href="#feed" style="--c:#ffffff">
+      <div class="panel-h"><b>A-01</b><span class="led" style="--c:var(--sig)" data-en="Live" data-kr="운영 중">Live</span></div>
+      <div class="body">
+        <span class="tags">Instagram · EN / KR</span>
+        <h3>NOPS<br>News</h3>
+        <p data-en="Precise, unbiased reporting on politics, international relations, economics, trade, society, diplomacy, and military affairs — guided strictly by six questions." data-kr="정치, 국제 관계, 경제, 무역, 사회, 외교, 군사 분야에 대한 정확하고 편견 없는 보도 — 여섯 가지 질문으로만 구성됩니다.">Precise, unbiased reporting on politics, international relations, economics, trade, society, diplomacy, and military affairs — guided strictly by six questions.</p>
+        <span class="tags">#NOPS_POLITICS #NOPS_CONFLICT #NOPS_ECONOMY #NOPS_DIPLOMACY #NOPS_SOCIETY #NOPS_MILITARY</span>
       </div>
+      <div class="bar" style="--p:100%"><i></i></div>
+    </a>
+    <a class="panel asset rv" href="https://instagram.com/nopsociety.en" target="_blank" rel="noopener" style="--c:#3dff9a">
+      <div class="panel-h"><b>A-02</b><span class="led" style="--c:var(--sig)" data-en="Live" data-kr="운영 중">Live</span></div>
+      <div class="body">
+        <span class="tags">Instagram · EN / KR</span>
+        <h3>NOPS<br>Intel</h3>
+        <p data-en="Raw evidence — footage, interviews, testimonies, and technical breakdowns — for a direct understanding of global issues without intermediary interpretation." data-kr="영상, 인터뷰, 증언, 기술적 분석 등 원본 증거로 중간 해석 없이 글로벌 이슈를 직접 이해할 수 있도록 합니다.">Raw evidence — footage, interviews, testimonies, and technical breakdowns — for a direct understanding of global issues without intermediary interpretation.</p>
+      </div>
+      <div class="bar" style="--p:100%"><i></i></div>
+    </a>
+    <div class="panel asset standby rv" style="--c:#ff8c00">
+      <div class="panel-h"><b>A-03</b><span class="led off" data-en="Standby" data-kr="대기">Standby</span></div>
+      <div class="body">
+        <span class="tags" data-en="Coming soon" data-kr="출시 예정">Coming soon</span>
+        <h3>NOPS<br>Report</h3>
+        <p data-en="In-depth investigative and analytical reports. Bridging raw news and expert-level context." data-kr="심층 조사 및 분석 보고서. 원시 뉴스와 전문가 수준의 맥락을 연결합니다.">In-depth investigative and analytical reports. Bridging raw news and expert-level context.</p>
+      </div>
+      <div class="bar" style="--p:0%"><i></i></div>
+    </div>
+    <div class="panel asset standby rv" style="--c:#00d4ff">
+      <div class="panel-h"><b>A-04</b><span class="led off" data-en="Standby" data-kr="대기">Standby</span></div>
+      <div class="body">
+        <span class="tags" data-en="Coming soon · $15/mo" data-kr="출시 예정 · 월 $15">Coming soon · $15/mo</span>
+        <h3>NOPS<br>Map</h3>
+        <p data-en="An interactive global news map — click any country to see the major stories unfolding there, updated monthly." data-kr="인터랙티브 글로벌 뉴스 지도 — 국가를 클릭하면 해당 지역의 주요 뉴스를 볼 수 있으며, 매월 업데이트됩니다.">An interactive global news map — click any country to see the major stories unfolding there, updated monthly.</p>
+      </div>
+      <div class="bar" style="--p:0%"><i></i></div>
     </div>
   </div>
 </section>
 
-<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+<!-- INTEL FEED / REPORTS (entries live in reports.json) -->
+<section id="feed" class="sec">
+  <div class="sec-h"><span class="sec-id">[04] <span data-en="Intel feed" data-kr="보도 피드">Intel feed</span></span><span class="sec-rule"></span><span class="sec-meta" data-en="Archive · newest first" data-kr="아카이브 · 최신순">Archive · newest first</span></div>
+  <h2 class="h2 rv" data-scramble data-en-html="Latest <em>reports.</em>" data-kr-html="최신 <em>보도.</em>" style="margin-bottom:36px">Latest <em>reports.</em></h2>
+  <div class="panel rv">
+    <div class="feed-tools">
+      <div class="report-filters" id="reportFilters" role="group" aria-label="Filter by channel"></div>
+      <span class="reports-count" id="reportsCount" aria-live="polite"></span>
+    </div>
+    <div class="feed-head" aria-hidden="true"><span data-en="Date" data-kr="날짜">Date</span><span data-en="Channel" data-kr="채널">Channel</span><span data-en="Report" data-kr="보도">Report</span><span style="text-align:right" data-en="Source" data-kr="출처">Source</span></div>
+    <div id="reportsGrid"></div>
+    <div class="reports-more" id="reportsMore" hidden><button class="btn" id="reportsMoreBtn" type="button" data-en="Load more" data-kr="더 보기">Load more</button></div>
+  </div>
+</section>
 
-<!-- FOOTER -->
+<!-- PHASES / ROADMAP -->
+<section id="phases" class="sec">
+  <div class="sec-h"><span class="sec-id">[05] <span data-en="Operation phases" data-kr="단계별 계획">Operation phases</span></span><span class="sec-rule"></span><span class="sec-meta" data-en="Roadmap" data-kr="로드맵">Roadmap</span></div>
+  <h2 class="h2 rv" data-scramble data-en-html="Where we <em>are going.</em>" data-kr-html="우리가 <em>나아가는 방향.</em>" style="margin-bottom:36px">Where we <em>are going.</em></h2>
+  <div class="phase-track" aria-hidden="true"><i id="phaseBar"></i></div>
+  <div class="phases">
+    <article class="panel phase active rv">
+      <div class="st"><span>Phase 01</span><span class="led blink" data-en="Active" data-kr="진행 중">Active</span></div>
+      <h3 data-en="NOPS News on Instagram" data-kr="인스타그램 NOPS News">NOPS News on Instagram</h3>
+      <p data-en="Establishing NOPS News on Instagram in English and Korean, across politics, international relations, economics, trade, society, diplomacy, and military affairs." data-kr="영어와 한국어로 인스타그램에 NOPS News를 개설하고, 정치, 국제 관계, 경제, 무역, 사회, 외교, 군사 분야를 보도합니다.">Establishing NOPS News on Instagram in English and Korean, across politics, international relations, economics, trade, society, diplomacy, and military affairs.</p>
+    </article>
+    <article class="panel phase rv">
+      <div class="st"><span>Phase 02</span><span class="led off" data-en="Queued" data-kr="대기">Queued</span></div>
+      <h3 data-en="Multilingual growth" data-kr="다국어 확장">Multilingual growth</h3>
+      <p data-en="Expanding into Japanese, Chinese, Russian, and Spanish — fact-based, opinion-free reporting for a truly global audience." data-kr="일본어, 중국어, 러시아어, 스페인어로 확장하여 진정한 글로벌 독자에게 사실 기반, 의견 없는 보도를 전달합니다.">Expanding into Japanese, Chinese, Russian, and Spanish — fact-based, opinion-free reporting for a truly global audience.</p>
+    </article>
+    <article class="panel phase rv">
+      <div class="st"><span>Phase 03</span><span class="led off" data-en="Queued" data-kr="대기">Queued</span></div>
+      <h3 data-en="NOPS Report" data-kr="NOPS 리포트">NOPS Report</h3>
+      <p data-en="In-depth investigative and analytical reporting that goes beyond the headlines, building NOPS into a credible, authoritative media institution." data-kr="헤드라인을 넘어서는 심층 조사 및 분석 보도로, NOPS를 신뢰할 수 있는 권위 있는 미디어 기관으로 구축합니다.">In-depth investigative and analytical reporting that goes beyond the headlines, building NOPS into a credible, authoritative media institution.</p>
+    </article>
+    <article class="panel phase rv">
+      <div class="st"><span>Phase 04</span><span class="led off" data-en="Vision" data-kr="비전">Vision</span></div>
+      <h3 data-en="News media · NGO · Think tank" data-kr="뉴스 미디어 · NGO · 싱크탱크">News media · NGO · Think tank</h3>
+      <p data-en="Shaping how information reaches and influences individuals, communities, societies, countries, and the world." data-kr="개인, 커뮤니티, 사회, 국가, 그리고 세계에 정보가 전달되고 영향을 미치는 방식을 형성합니다.">Shaping how information reaches and influences individuals, communities, societies, countries, and the world.</p>
+    </article>
+  </div>
+</section>
+
+<!-- COMMS / FOLLOW -->
+<section id="comms" class="sec">
+  <div class="sec-h"><span class="sec-id">[06] <span data-en="Comms" data-kr="채널 연결">Comms</span></span><span class="sec-rule"></span><span class="sec-meta" data-en="Follow" data-kr="팔로우">Follow</span></div>
+  <div class="comms">
+    <div class="panel comms-copy rv">
+      <h2 class="h2" data-scramble data-en-html="Join the <em>society.</em>" data-kr-html="소사이어티에 <em>참여하세요.</em>">Join the <em>society.</em></h2>
+      <p data-en="NOPS publishes on Instagram in English and Korean. Follow for fact-based coverage of global events — no spin, no noise." data-kr="NOPS는 한국어와 영어로 인스타그램에 게시합니다. 사실 기반 글로벌 이슈 보도를 팔로우하세요 — 왜곡 없음, 소음 없음.">NOPS publishes on Instagram in English and Korean. Follow for fact-based coverage of global events — no spin, no noise.</p>
+    </div>
+    <div class="panel terminal rv">
+      <div class="panel-h"><b data-en="Open channel" data-kr="채널 열기">Open channel</b><span>3</span></div>
+      <a class="term-line" href="https://instagram.com/nopsociety.en" target="_blank" rel="noopener"><span class="p">&gt;</span><span class="h">@nopsociety.en</span><span class="s">EN · Instagram ↗</span></a>
+      <a class="term-line" href="https://instagram.com/nopsociety.kr" target="_blank" rel="noopener"><span class="p">&gt;</span><span class="h">@nopsociety.kr</span><span class="s">KR · Instagram ↗</span></a>
+      <div class="term-line off" aria-disabled="true"><span class="p">&gt;</span><span class="h" data-en="YouTube" data-kr="유튜브">YouTube</span><span class="s" data-en="Standby" data-kr="대기">Standby</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
 <footer>
-  <div class="footer-logo">NOPS</div>
-  <div class="footer-note" data-en="No Opinions Society · No Oppositions Society" data-kr="의견 없는 사회 · 반대 없는 사회">No Opinions Society · No Oppositions Society</div>
-  <div class="footer-note" data-en="Fact-based · Independent · Global" data-kr="사실 기반 · 독립적 · 글로벌">Fact-based · Independent · Global</div>
+  <span><b>NOPS</b> · No Opinions Society · No Oppositions Society</span>
+  <span data-en="Fact-based · Independent · Global" data-kr="사실 기반 · 독립적 · 글로벌">Fact-based · Independent · Global</span>
+  <span>© <span id="year"></span></span>
 </footer>
 
+<script src="vendor/anime.min.js"></script>
+<script src="vendor/motion.js"></script>
 <script>
-  let currentLang = 'en';
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const hasMotion = !!window.Motion, hasAnime = !!window.anime;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
+  $('#year').textContent = new Date().getFullYear();
 
-  function toggleLang() {
-    currentLang = currentLang === 'en' ? 'kr' : 'en';
-    const btn = document.getElementById('langToggle');
-    btn.textContent = currentLang === 'en' ? '한국어' : 'English';
+  const CAT = {
+    POLITICS:  { color: '#ffffff', ink: '#000', kr: '정치' },
+    CONFLICT:  { color: '#ff3b3b', ink: '#fff', kr: '분쟁' },
+    ECONOMY:   { color: '#00c853', ink: '#000', kr: '경제' },
+    DIPLOMACY: { color: '#b44fff', ink: '#fff', kr: '외교' },
+    SOCIETY:   { color: '#ff8c00', ink: '#000', kr: '사회' },
+    MILITARY:  { color: '#8fb84e', ink: '#000', kr: '군사' },
+    TRADE:     { color: '#00d4ff', ink: '#000', kr: '무역' },
+    INTEL:     { color: '#3dff9a', ink: '#000', kr: '인텔' },
+  };
+  const catKeys = Object.keys(CAT);
 
-    // Translate all elements with data-en / data-kr
-    document.querySelectorAll('[data-en]').forEach(el => {
-      el.textContent = el.getAttribute('data-' + currentLang);
+  // ───────── LANGUAGE ─────────
+  window.currentLang = 'en';
+  const langListeners = [];
+  const langBtn = $('#langToggle');
+  function applyLang() {
+    const L = currentLang;
+    document.documentElement.lang = L === 'kr' ? 'ko' : 'en';
+    langBtn.textContent = L === 'en' ? '한국어' : 'English';
+    $$('[data-en]').forEach(el => {
+      if (el.hasAttribute('data-split') || el.id === 'directiveText') return;
+      el.textContent = el.getAttribute('data-' + L);
     });
+    $$('[data-en-html]').forEach(el => { el.innerHTML = el.getAttribute('data-' + L + '-html'); });
+    langListeners.forEach(fn => fn(L));
+  }
+  langBtn.addEventListener('click', () => { currentLang = currentLang === 'en' ? 'kr' : 'en'; applyLang(); });
 
-    // Translate nav links separately (they have both data attrs)
-    document.querySelectorAll('.nav-links a[data-en]').forEach(el => {
-      el.textContent = el.getAttribute('data-' + currentLang);
+  // ───────── MOBILE MENU ─────────
+  const menuBtn = $('#menuBtn'), menu = $('#mobileMenu');
+  const setMenu = open => {
+    menu.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open);
+    menuBtn.textContent = open ? (currentLang === 'kr' ? '닫기' : 'Close') : menuBtn.getAttribute('data-' + currentLang);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  // ───────── CLOCKS ─────────
+  const fmt = {};
+  function tickClocks() {
+    const now = new Date();
+    $('#utc').textContent = now.toISOString().slice(11, 19);
+    $('#clockDate').textContent = now.toISOString().slice(0, 10).replaceAll('-', '.');
+    $$('#clocks li').forEach(li => {
+      const tz = li.dataset.tz;
+      fmt[tz] ||= new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+      li.querySelector('b').textContent = fmt[tz].format(now);
     });
   }
+  tickClocks(); setInterval(tickClocks, 1000);
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer  = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  // ── Scroll progress bar ──
-  const progressBar = document.getElementById('scrollProgress');
-  function updateProgress() {
-    const h = document.documentElement;
-    const scrolled = h.scrollTop;
-    const max = h.scrollHeight - h.clientHeight;
-    progressBar.style.width = (max > 0 ? (scrolled / max) * 100 : 0) + '%';
+  // ───────── CHANNEL FEED STRIP ─────────
+  function buildStrip() {
+    const items = catKeys.map(k => `<span style="--c:${CAT[k].color}"><b>■ ${currentLang === 'kr' ? CAT[k].kr : k}</b>#NOPS_${k}</span>`).join('');
+    $('#feedTrack').innerHTML = items + items;
   }
-  document.addEventListener('scroll', updateProgress, { passive: true });
-  updateProgress();
+  buildStrip(); langListeners.push(buildStrip);
 
-  // ── Back to top ──
-  const backToTop = document.getElementById('backToTop');
-  function updateBackToTop() {
-    backToTop.classList.toggle('visible', window.scrollY > 800);
-  }
-  document.addEventListener('scroll', updateBackToTop, { passive: true });
-  backToTop.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-  });
-  updateBackToTop();
-
-  // ── Mobile nav toggle ──
-  const navToggle = document.getElementById('navToggle');
-  const navLinks = document.getElementById('navLinks');
-  navToggle.addEventListener('click', () => {
-    const open = navLinks.classList.toggle('open');
-    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    navLinks.classList.remove('open');
-    navToggle.setAttribute('aria-expanded', 'false');
-  }));
-
-  // ── Scroll reveal ──
-  if ('IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-          revealObserver.unobserve(entry.target);
-        }
+  // ───────── TEXT SCRAMBLE (decode effect) ─────────
+  const GLYPHS = '█▓▒░<>/\\[]{}=+*#%&@$01';
+  function scramble(el, duration = 900) {
+    if (reduce) return;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push({ n: walker.currentNode, t: walker.currentNode.nodeValue });
+    const start = performance.now();
+    (function frame(now) {
+      const p = Math.min(1, (now - start) / duration);
+      nodes.forEach(({ n, t }) => {
+        const keep = Math.floor(t.length * p);
+        n.nodeValue = t.slice(0, keep) + [...t.slice(keep)].map(ch => ch === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join('');
       });
-    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-  } else {
-    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in-view'));
+      if (p < 1) requestAnimationFrame(frame); else nodes.forEach(({ n, t }) => (n.nodeValue = t));
+    })(start);
   }
 
-  // ── Active nav link on scroll ──
-  const sections = ['mission', 'pillars', 'offerings', 'roadmap', 'follow']
-    .map(id => document.getElementById(id)).filter(Boolean);
-  const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
-  if ('IntersectionObserver' in window && sections.length) {
-    const navObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const id = entry.target.id;
-          navAnchors.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
-        }
-      });
-    }, { threshold: 0, rootMargin: '-45% 0px -45% 0px' });
-    sections.forEach(s => navObserver.observe(s));
+  // ───────── HERO TITLE (anime.js letter stagger) ─────────
+  const splitEls = $$('[data-split]');
+  function splitHero() {
+    splitEls.forEach(el => {
+      const txt = el.getAttribute('data-' + currentLang);
+      el.innerHTML = '';
+      const box = el.dataset.en === 'not' ? el.appendChild(document.createElement('em')) : el;
+      [...txt].forEach(ch => { const s = document.createElement('span'); s.className = 'ch'; s.style.display = 'inline-block'; s.textContent = ch; box.appendChild(s); });
+    });
+    $('#heroTitle').setAttribute('aria-label', currentLang === 'kr' ? '사실만, 의견은 없습니다.' : 'Facts, not opinions.');
   }
-
-  // ── Cursor glow + custom cursor + magnetic buttons + pillar tilt (pointer devices, motion allowed) ──
-  if (finePointer && !reduceMotion) {
-    document.documentElement.classList.add('custom-cursor');
-
-    const glow = document.getElementById('cursorGlow');
-    const dot = document.getElementById('cursorDot');
-    const ring = document.getElementById('cursorRing');
-    let mouseX = -1000, mouseY = -1000;
-    let ringX = -1000, ringY = -1000;
-
-    document.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX; mouseY = e.clientY;
-      glow.style.left = mouseX + 'px';
-      glow.style.top = mouseY + 'px';
-      glow.classList.add('active');
-      dot.style.left = mouseX + 'px';
-      dot.style.top = mouseY + 'px';
-      dot.classList.add('active');
-      ring.classList.add('active');
-    }, { passive: true });
-    document.addEventListener('mouseleave', () => {
-      glow.classList.remove('active');
-      dot.classList.remove('active');
-      ring.classList.remove('active');
-    });
-
-    // Ring trails the dot with easing, driven by rAF
-    function tickCursor() {
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
-      ring.style.left = ringX + 'px';
-      ring.style.top = ringY + 'px';
-      requestAnimationFrame(tickCursor);
-    }
-    requestAnimationFrame(tickCursor);
-
-    document.querySelectorAll('a, button, .pillar, .offering-item').forEach(el => {
-      el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
-      el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
-    });
-
-    document.querySelectorAll('.btn').forEach(btn => {
-      btn.addEventListener('mousemove', (e) => {
-        const rect = btn.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        btn.style.transform = `translate(${x * 0.25}px, ${y * 0.4}px)`;
-      });
-      btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
-    });
-
-    document.querySelectorAll('.pillar').forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(700px) rotateX(${y * -8}deg) rotateY(${x * 8}deg) translateZ(4px)`;
-      });
-      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-    });
+  function animateHero(delay = 0) {
+    if (!hasAnime || reduce) return;
+    anime.animate('#heroTitle .ch', { y: ['110%', '0%'], opacity: [0, 1], duration: 900, delay: anime.stagger(28, { start: delay }), ease: 'outExpo' });
   }
+  splitHero();
+  langListeners.push(() => { splitHero(); animateHero(); });
 
-  // ── Hero parallax (scroll-linked, layered depth) ──
-  // Wrapper elements carry the scroll transform so they never fight the
-  // CSS `float`/`fadeUp` keyframe animations already running on their children
-  // (an animated element's own transform always wins over one set from JS).
-  if (!reduceMotion) {
-    const globeLayer = document.querySelector('.globe-parallax');
-    const copyLayer = document.querySelector('.hero-copy-parallax');
-    const heroSection = document.querySelector('.hero');
-    let lastY = -1;
-    function tickParallax() {
-      const y = window.scrollY;
-      if (y !== lastY && heroSection) {
-        const heroH = heroSection.offsetHeight || 800;
-        const p = Math.min(y / heroH, 1); // 0 → 1 across the hero's height
-        if (globeLayer) globeLayer.style.transform = `translateY(${y * 0.35}px) scale(${1 - p * 0.08})`;
-        if (copyLayer) copyLayer.style.transform = `translateY(${y * 0.18}px)`;
-        heroSection.style.opacity = Math.max(1 - p * 1.3, 0);
-        lastY = y;
+  // ───────── BOOT SEQUENCE (anime.js timeline) ─────────
+  function reveal() {
+    document.documentElement.classList.add('booted');
+    if (!hasAnime || reduce) { $$('.console .rv').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; }); return; }
+    anime.animate('.console .rv', { opacity: [0, 1], y: [18, 0], duration: 900, delay: anime.stagger(80), ease: 'outExpo' });
+    animateHero(300);
+  }
+  if (hasAnime && !reduce && !store.get('nopsBoot')) {
+    const lines = [
+      ['> NOPS GLOBAL DESK', ''],
+      ['> LOADING OPEN-SOURCE FEEDS ...........', ' OK'],
+      ['> VERIFYING SOURCES ...................', ' OK'],
+      ['> CHECKING 6W: WHO WHERE WHEN WHAT WHY HOW', ' OK'],
+      ['> SCANNING FOR OPINION ................', ' 0 FOUND'],
+      ['> STATUS', ' LIVE'],
+    ];
+    const log = $('#bootLog');
+    if (hasAnime) anime.utils.set('#heroTitle .ch', { opacity: 0 });
+    let i = 0;
+    (function next() {
+      if (i >= lines.length) {
+        setTimeout(() => anime.animate('#boot', { opacity: [1, 0], duration: 500, ease: 'outQuad', onComplete: () => { reveal(); store.set('nopsBoot', '1'); } }), 260);
+        return;
       }
-      requestAnimationFrame(tickParallax);
-    }
-    requestAnimationFrame(tickParallax);
+      const [a, b] = lines[i++];
+      log.innerHTML = log.innerHTML.replace('<span class="cur"></span>', '') + a + `<span class="ok">${b}</span>\n<span class="cur"></span>`;
+      setTimeout(next, i === 1 ? 260 : 190);
+    })();
+  } else {
+    reveal();
   }
+
+  // ───────── 6W CHECKLIST ─────────
+  const ws = $$('#sixW li');
+  if (reduce) ws.forEach(w => w.classList.add('ok'));
+  else { let step = 0; setInterval(() => { if (step === 0) ws.forEach(w => w.classList.remove('ok')); if (step < ws.length) ws[step].classList.add('ok'); step = (step + 1) % (ws.length + 4); }, 520); }  // tick six boxes, hold, reset
+
+  // ───────── HERO VIDEO (Higgsfield loop, behind the map) ─────────
+  const vid = $('#heroVideo');
+  if (!reduce && vid && !(navigator.connection && navigator.connection.saveData)) {
+    vid.preload = 'auto'; vid.load();
+    vid.addEventListener('canplay', () => vid.play().catch(() => {}), { once: true });
+    new IntersectionObserver(([e]) => e.isIntersecting ? vid.play().catch(() => {}) : vid.pause()).observe($('#mapWrap'));
+  }
+
+  // ───────── SITUATION MAP (canvas, Natural Earth land mask) ─────────
+  const LAND = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAPgP8DAAAAAAAAAAAAAAAAAAAAAACM+/3//wcAAAAgBQACAAAAAAAAAAAAhPfw//8PAPAAAAAAwAMAAAAAAAAAwADEw////wEABAAAAADgAAAAAAAAAABQQT8A/v8PAAAAAAwA/D8AOAEAAAAAcBHvD8D/XwAAAAAgAP7/PwMAABCAAQD4w/4H8P8FAAAAAIJ7//9//xuAAP9ff2479QD/HwAA+A+EN/7//////3/g/////x88+B8AAOD/1//7////////jP////+/+AEfgAcAn9f//////////w/w/////wEs4AEAAHz+////////////gL////8HeAAcAADA5///////////9ADgAf7/f4AnAAAAEHb8////////H0AAAAhA//8f8AcAAIAB4////////38ABwAAAOj//5//AQAAHAT+////////B3AAAAAA/v//+z8AAGDj//////////8CAQAAAMD/////AwAA8P//////////LwAAAAAA4P///2MAAAD+//////////8AAAAAAAD///8/CAAA4P//ff//////JwAAAAAA8P///wYAAAD+/unz/////z8AAAAAAAD///8HAAAA/pgPPP//////MQAAAAAA8P//HwAAAMBD9v7n/////wcAAAAAAAD///8AAAAAPkD6P/7///8hEAAAAAAA4P//DwAAAIDBov/n////f8YAAAAAAAD8//8AAAAA+AdE//////8jDwAAAAAAgP//AwAAAMD/APD/////PxgAAAAAAADw/x8AAAAA/n/v//////8HAAAAAAAAAPwDAgAAAOD///v7////fwAAAAAAAACgHyAAAACA//9/f/7///8DAAAAAAAAAPQBAAAAAPj//+cP+P//HwAAAAAAAAAAHjAAAADA/////g////8EAAAAAAAAAOBhCAAAAPz//99/4B//AAAAAAAAAAAAPAMMAADA////+Qf44BcAAAAAAAAAAAA/AAAAAPz//78fgAf6QAAAAAAAAAAAAA8AAADg////ewA4gA8EAAAAAAAAAADAAAAAAPz//38BgAP4QQAAAAAAAAAAAAgOAADA////zwAwgAwQAAAAAAAAAAAA9Q8AAPj///8HAAFIAAAAAAAAAAAAAID/AQAA////fwBAAAAQAAAAAAAAAAAA+P8AAGDg//8DAAA0GAAAAAAAAAAAAID/HwAAAPj/HwAAgMIBAAAAAAAAAAAA/P8BAACA//8AAAA4XwAAAAAAAAAAAMD/fwAAAPz/BwAAAOOBAQAAAAAAAAAA/P8/AACA/z8AAABgLtQBAAAAAAAAAOD//w8AAPD/AwAAAAQAeAAAAAAAAAAA/P//AQAA/z8AAACAB4APAQAAAAAAAID//w8AAPD/AwAAAAARsEAAAAAAAAAA+P9/AAAA/j8AAAAAAAAAAAAAAAAAAAD//wcAAPD/QwAAAACAIwAAAAAAAAAA8P8/AAAA/z8EAAAAAD4GIAAAAAAAAAD8/wMAAPD/cQAAAAD4fwAAAAAAAAAAgP8/AAAA/w8HAAAAgP8HAAAAAAAAAAD4/wMAAOD/MAAAAAD//wEBAAAAAAAAgP8PAAAA/g8DAAAA+P8fAAAAAAAAAAD4PwAAAOB/MAAAAID//wMAAAAAAAAAgP8DAAAA/AMAAAAA+P9/AAAAAAAAAAD8HwAAAMA/AAAAAID//wcAAAAAAAAAwP8AAAAA+AEAAAAA8P9/AAAAAAAAAAD8DwAAAIAPAAAAAAAP/gMAAAAAAAAAwB8AAAAAAAAAAAAAEMAfAAAAAAAAAAD+AwAAAAAAAAAAAAAA8AEgAAAAAAAA4AcAAAAAAAAAAAAAAAAAAAYAAAAAAABeAAAAAAAAAAAAAAAAwAAwAAAAAAAAwAMAAAAAAAAAAAAAAAAIgAEAAAAAAAAeAAAAAAAAAAAAAAAAAAAMAAAAAAAA4AEAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAABAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAA8AOD/j/sDAAAAAAAAAAA0AAAAAABA/P/h/////w8AAAAAAAAA0AcAAED4////z///////PwAAAAAADgPxAACA/////3////////8HAADA/wP//wMAAP7/////////////BwAA+P////8AAMD//////////////38AAOH/////wQAO/v//////////////BwAA/P////8PAPT//////////////z8AGPH//////+f/////////////////P/A/////////////////////////////////////////////////////////////////////////////////////////';
+  const NODES = [
+    { id: 'EN', lat: 51.5, lon: -0.1, live: true,  name: { en: 'English', kr: '영어' } },
+    { id: 'KR', lat: 37.57, lon: 126.98, live: true, name: { en: 'Korean', kr: '한국어' } },
+    { id: 'JP', lat: 35.68, lon: 139.69, live: false, name: { en: 'Japanese', kr: '일본어' } },
+    { id: 'ZH', lat: 39.9, lon: 116.4, live: false, name: { en: 'Chinese', kr: '중국어' } },
+    { id: 'RU', lat: 55.75, lon: 37.62, live: false, name: { en: 'Russian', kr: '러시아어' } },
+    { id: 'ES', lat: 40.42, lon: -3.7, live: false, name: { en: 'Spanish', kr: '스페인어' } },
+  ];
+  let EVENTS = [];   // filled from reports.json entries that carry lat/lon
+  (function map() {
+    const cv = $('#map'), wrap = $('#mapWrap'), tip = $('#mapTip'), readout = $('#readout');
+    const ctx = cv.getContext('2d');
+    const bits = Uint8Array.from(atob(LAND), c => c.charCodeAt(0));
+    const GW = 180, GH = 90;
+    const land = [];
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const i = y * GW + x; if (bits[i >> 3] & (1 << (i & 7))) land.push([x, y, Math.random()]); }
+    let W = 0, H = 0, dpr = 1, ox = 0, oy = 0, cell = 1;
+    const mouse = { x: -1, y: -1, in: false };
+    const pings = [];
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      const r = wrap.getBoundingClientRect(); W = r.width; H = r.height;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Wide boxes: show the whole world (poles trimmed). Tall/narrow boxes (phones):
+      // fill the height and centre on Eurasia–Asia-Pacific, where both live nodes sit.
+      const wide = W >= 560 || W / H > 1.1;
+      cell = wide ? Math.min(W / GW, (H * 1.25) / GH) : (H * 0.78) / GH;
+      const centreLon = wide ? 10 : 85;
+      ox = W / 2 - ((centreLon + 180) / 2) * cell;
+      oy = (H - GH * cell) / 2 - cell * (wide ? 10 : 2);
+    }
+    const toXY = (lat, lon) => [ox + ((lon + 180) / 2) * cell, oy + ((90 - lat) / 2) * cell];
+    const toLL = (x, y) => [90 - ((y - oy) / cell) * 2, ((x - ox) / cell) * 2 - 180];
+    resize();
+    // Re-fit whenever the panel itself changes size (layout settling, fonts, rotation)
+    if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); if (reduce) requestAnimationFrame(draw); }).observe(wrap); else addEventListener('resize', resize);
+
+    wrap.addEventListener('pointermove', e => { const r = wrap.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.in = true; });
+    wrap.addEventListener('pointerleave', () => { mouse.in = false; tip.classList.remove('on'); });
+    wrap.addEventListener('pointerdown', e => { const r = wrap.getBoundingClientRect(); pings.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }); });
+
+    let running = true;
+    new IntersectionObserver(([e]) => { running = e.isIntersecting; if (running) requestAnimationFrame(draw); }).observe(wrap);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && running) requestAnimationFrame(draw); });
+    const t0 = performance.now();
+
+    function draw(now) {
+      if (!running || document.hidden) return;
+      const t = (now - t0) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      // graticule
+      ctx.strokeStyle = 'rgba(150,190,175,0.08)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let lon = -180; lon <= 180; lon += 30) { const [x] = toXY(0, lon); ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+      for (let lat = -60; lat <= 90; lat += 30) { const [, y] = toXY(lat, 0); ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      ctx.stroke();
+      // scan line sweeping west → east
+      const scanX = ((t * 0.08) % 1) * W;
+      const g = ctx.createLinearGradient(scanX - 140, 0, scanX, 0);
+      g.addColorStop(0, 'rgba(61,255,154,0)'); g.addColorStop(1, 'rgba(61,255,154,0.10)');
+      ctx.fillStyle = g; ctx.fillRect(scanX - 140, 0, 140, H);
+      ctx.fillStyle = 'rgba(61,255,154,0.55)'; ctx.fillRect(scanX, 0, 1, H);
+      // land dots
+      const r = Math.max(0.8, cell * 0.2);
+      for (let i = 0; i < land.length; i++) {
+        const [gx, gy, seed] = land[i];
+        const x = ox + (gx + 0.5) * cell, y = oy + (gy + 0.5) * cell;
+        if (x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
+        const dScan = scanX - x;
+        const lit = dScan > 0 && dScan < 140 ? 1 - dScan / 140 : 0;
+        let a = 0.22 + 0.1 * Math.sin(t * 1.4 + seed * 12) + lit * 0.55;
+        if (mouse.in) { const dm = Math.hypot(mouse.x - x, mouse.y - y); if (dm < 110) a += (1 - dm / 110) * 0.6; }
+        ctx.fillStyle = lit > 0.5 ? `rgba(61,255,154,${Math.min(1, a)})` : `rgba(217,225,221,${Math.min(1, a)})`;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      // links between live nodes
+      const live = NODES.filter(n => n.live).map(n => toXY(n.lat, n.lon));
+      if (live.length > 1) {
+        ctx.strokeStyle = 'rgba(61,255,154,0.35)'; ctx.setLineDash([3, 5]); ctx.lineDashOffset = -t * 20;
+        ctx.beginPath(); ctx.moveTo(...live[0]);
+        const [x1, y1] = live[0], [x2, y2] = live[1];
+        ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 80, x2, y2); ctx.stroke(); ctx.setLineDash([]);
+      }
+      // reported events (from reports.json lat/lon)
+      let hover = null;
+      EVENTS.forEach((ev, i) => {
+        const [x, y] = toXY(ev.lat, ev.lon);
+        const pulse = (t * 0.7 + i * 0.37) % 1;
+        ctx.strokeStyle = ev.color; ctx.globalAlpha = 1 - pulse; ctx.beginPath(); ctx.arc(x, y, 4 + pulse * 18, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillStyle = ev.color; ctx.fillRect(x - 3, y - 3, 6, 6);
+        if (mouse.in && Math.hypot(mouse.x - x, mouse.y - y) < 12) hover = { x, y, ev };
+      });
+      // language nodes
+      NODES.forEach(n => {
+        const [x, y] = toXY(n.lat, n.lon);
+        ctx.lineWidth = 1;
+        if (n.live) {
+          const p = (t * 0.6) % 1;
+          ctx.strokeStyle = `rgba(61,255,154,${1 - p})`; ctx.beginPath(); ctx.arc(x, y, 5 + p * 22, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#3dff9a'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.strokeStyle = 'rgba(217,225,221,0.6)'; ctx.strokeRect(x - 3.5, y - 3.5, 7, 7);
+        }
+        ctx.font = '500 10px "JetBrains Mono", monospace'; ctx.fillStyle = n.live ? '#3dff9a' : 'rgba(217,225,221,0.6)';
+        ctx.fillText(n.id, x + 8, y - 6);
+        if (!hover && mouse.in && Math.hypot(mouse.x - x, mouse.y - y) < 12) hover = { x, y, node: n };
+      });
+      // click pings
+      for (let i = pings.length - 1; i >= 0; i--) {
+        const p = (now - pings[i].t) / 1200; if (p > 1) { pings.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(61,255,154,${1 - p})`; ctx.beginPath(); ctx.arc(pings[i].x, pings[i].y, p * 90, 0, Math.PI * 2); ctx.stroke();
+      }
+      // crosshair + readout
+      if (mouse.in) {
+        ctx.strokeStyle = 'rgba(61,255,154,0.35)'; ctx.beginPath();
+        ctx.moveTo(mouse.x, 0); ctx.lineTo(mouse.x, H); ctx.moveTo(0, mouse.y); ctx.lineTo(W, mouse.y); ctx.stroke();
+        ctx.strokeStyle = '#3dff9a'; ctx.strokeRect(mouse.x - 9, mouse.y - 9, 18, 18);
+        const [lat, lon] = toLL(mouse.x, mouse.y);
+        const la = Math.max(-90, Math.min(90, lat)), lo = ((lon + 540) % 360) - 180;
+        readout.innerHTML = `<span>LAT</span> ${Math.abs(la).toFixed(2).padStart(5, '0')}°${la >= 0 ? 'N' : 'S'} &nbsp;<span>LON</span> ${Math.abs(lo).toFixed(2).padStart(6, '0')}°${lo >= 0 ? 'E' : 'W'}<br><span>SCAN</span> ${String(Math.round((scanX / W) * 360)).padStart(3, '0')}°`;
+      } else {
+        readout.innerHTML = `<span>LAT</span> --.--° &nbsp;<span>LON</span> ---.--°<br><span>SCAN</span> ${String(Math.round((scanX / W) * 360)).padStart(3, '0')}°`;
+      }
+      // tooltip
+      if (hover) {
+        const L = currentLang;
+        if (hover.node) {
+          tip.style.setProperty('--c', hover.node.live ? '#3dff9a' : '#7d8a86');
+          tip.innerHTML = `<small>${L === 'kr' ? '언어 노드' : 'Language node'} · ${hover.node.id}</small>${hover.node.name[L]} — ${hover.node.live ? (L === 'kr' ? '운영 중' : 'live') : (L === 'kr' ? '예정' : 'planned')}`;
+        } else {
+          tip.style.setProperty('--c', hover.ev.color);
+          tip.innerHTML = `<small>${hover.ev.cat} · ${hover.ev.date}</small>${hover.ev.title()}`;
+        }
+        tip.style.left = hover.x + 'px'; tip.style.top = hover.y + 'px'; tip.classList.add('on');
+        if (tip.offsetLeft + tip.offsetWidth + 20 > W) tip.style.left = (hover.x - tip.offsetWidth - 24) + 'px';
+      } else tip.classList.remove('on');
+      wrap.style.cursor = hover && hover.ev && hover.ev.url ? 'pointer' : 'crosshair';
+      wrap._hover = hover;
+      if (!reduce) requestAnimationFrame(draw);
+    }
+    wrap.addEventListener('click', () => { const h = wrap._hover; if (h && h.ev && h.ev.url) window.open(h.ev.url, '_blank', 'noopener'); });
+    requestAnimationFrame(draw);
+    if (reduce) { addEventListener('resize', () => requestAnimationFrame(draw)); wrap.addEventListener('pointermove', () => requestAnimationFrame(draw)); }
+  })();
+
+  // ───────── MOTION: scroll + reveal ─────────
+  if (hasMotion && !reduce) {
+    const { animate, scroll, inView } = Motion;
+    scroll(animate('#progress', { scaleX: [0, 1] }, { ease: 'linear' }));
+    animate('#feedTrack', { x: ['0%', '-50%'] }, { duration: 40, ease: 'linear', repeat: Infinity });
+    inView('main .sec .rv', el => {
+      animate(el, { opacity: [0, 1], y: [24, 0] }, { duration: 0.8, ease: [0.16, 1, 0.3, 1] });
+      if (el.hasAttribute('data-scramble')) scramble(el, 800);
+    }, { margin: '0px 0px -8% 0px' });
+    inView('.comms-copy', el => { const h = el.querySelector('[data-scramble]'); if (h) scramble(h, 800); });
+    // Phase progress bar fills to the active phase as it scrolls in
+    scroll(p => { $('#phaseBar').style.width = (Math.min(1, p * 1.4) * 25) + '%'; }, { target: $('#phases'), offset: ['start end', 'center center'] });
+    // Spring tilt on the output sample
+    const post = $('#post');
+    if (fine) {
+      post.addEventListener('pointermove', e => { const b = post.getBoundingClientRect(); const x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5; animate(post, { rotateY: x * 16, rotateX: -y * 16 }, { type: 'spring', stiffness: 220, damping: 20 }); });
+      post.addEventListener('pointerleave', () => animate(post, { rotateY: 0, rotateX: 0 }, { type: 'spring', stiffness: 120, damping: 14 }));
+    }
+  } else {
+    $$('main .sec .rv').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+    const pb = $('#phaseBar'); if (pb) pb.style.width = '25%';
+  }
+
+  // ───────── DIRECTIVE: words light up on scroll ─────────
+  const dText = $('#directiveText');
+  function splitDirective() {
+    const key = currentLang === 'kr' ? /갈등|의견이/ : /conflict|opinion\?/i;
+    dText.innerHTML = dText.getAttribute('data-' + currentLang).split(' ').map(w => `<span class="w${key.test(w) ? ' hl' : ''}">${w}</span>`).join(' ');
+  }
+  splitDirective(); langListeners.push(splitDirective);
+  if (hasMotion && !reduce) {
+    Motion.scroll(p => {
+      const words = dText.querySelectorAll('.w'); const lit = p * 1.3 * words.length;
+      words.forEach((w, i) => { w.style.opacity = Math.max(0.1, Math.min(1, lit - i)); });
+    }, { target: $('#directive'), offset: ['start start', 'end end'] });
+  }
+
+  // ───────── OUTPUT SAMPLE (category cycle) ─────────
+  let ci = 0; const post = $('#post');
+  function cyclePost() {
+    const k = catKeys[ci], c = CAT[k];
+    post.style.setProperty('--c', c.color); post.style.setProperty('--ci', c.ink);
+    $('#postTag').textContent = currentLang === 'kr' ? c.kr : k;
+    $('#postType').textContent = k === 'INTEL' ? 'INTEL' : 'NEWS';
+    $('#postCat').textContent = `CH ${String(ci + 1).padStart(2, '0')} / 08`;
+    ci = (ci + 1) % catKeys.length;
+  }
+  cyclePost(); if (!reduce) setInterval(cyclePost, 2200);
+  $('#postDate').textContent = new Date().toISOString().slice(0, 10).replaceAll('-', '.');
+  if (hasAnime && !reduce) $$('#post .spin').forEach((el, i) => anime.animate(el, { rx: [88, 0], duration: 4200, delay: i * 1400, loop: true, ease: 'inOutSine', alternate: true }));
+
+  // ───────── ACTIVE NAV ─────────
+  const navA = $$('#hudNav a');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navA.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  ['brief', 'protocol', 'assets', 'feed', 'phases', 'comms'].forEach(id => io.observe(document.getElementById(id)));
+
+  // ───────── INTEL FEED (reports.json) ─────────
+  (function feed() {
+    const PAGE = 10;
+    const grid = $('#reportsGrid'), filtersEl = $('#reportFilters'), countEl = $('#reportsCount');
+    const moreWrap = $('#reportsMore'), moreBtn = $('#reportsMoreBtn');
+    let reports = [], filter = 'ALL', shown = PAGE, loaded = false, append = false;
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const pick = v => (v && typeof v === 'object') ? (v[currentLang] || v.en || v.kr || '') : (v || '');
+    const safeUrl = u => /^https?:\/\//i.test(u) || /^[\w\-./]+$/.test(u) ? u : '';
+    const catOf = r => CAT[String(r.category || '').toUpperCase()] ? String(r.category).toUpperCase() : 'POLITICS';
+    const t = (en, kr) => currentLang === 'kr' ? kr : en;
+    const fmtDate = d => { const dt = new Date(d + 'T00:00:00'); return isNaN(dt) ? esc(d) : `${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')}`; };
+    function renderFilters() {
+      const present = ['ALL', ...catKeys.filter(k => reports.some(r => catOf(r) === k))];
+      filtersEl.innerHTML = present.map(k => {
+        const c = CAT[k], label = k === 'ALL' ? t('All', '전체') : (currentLang === 'kr' ? c.kr : k);
+        return `<button type="button" class="report-filter${k === filter ? ' active' : ''}" data-cat="${k}" aria-pressed="${k === filter}"${c ? ` style="--cat:${c.color}"` : ''}>${esc(label)}</button>`;
+      }).join('');
+      filtersEl.hidden = reports.length === 0;
+    }
+    function render() {
+      if (!loaded) return;
+      renderFilters();
+      const list = reports.filter(r => filter === 'ALL' || catOf(r) === filter);
+      if (!list.length) {
+        grid.innerHTML = `<div class="reports-empty"><b>${t('// Feed initialising', '// 피드 준비 중')}</b>${t(
+          'The first reports are being added here. Meanwhile, follow NOPS on Instagram: <a href="https://instagram.com/nopsociety.en">@nopsociety.en</a> · <a href="https://instagram.com/nopsociety.kr">@nopsociety.kr</a>',
+          '첫 보도가 곧 이곳에 추가됩니다. 그동안 인스타그램에서 NOPS를 팔로우하세요: <a href="https://instagram.com/nopsociety.kr">@nopsociety.kr</a> · <a href="https://instagram.com/nopsociety.en">@nopsociety.en</a>')}</div>`;
+        countEl.textContent = t('0 entries', '0건'); moreWrap.hidden = true; return;
+      }
+      const before = grid.children.length;
+      grid.innerHTML = list.slice(0, shown).map(r => {
+        const k = catOf(r), c = CAT[k];
+        const url = safeUrl(pick(r.url)), img = r.image ? safeUrl(r.image) : '';
+        const tag = url ? 'a' : 'div', attrs = url ? ` href="${esc(url)}" target="_blank" rel="noopener"` : '';
+        const type = String(r.type || (k === 'INTEL' ? 'INTEL' : 'NEWS')).toUpperCase();
+        const src = /instagram\.com/i.test(url) ? 'Instagram ↗' : (url ? t('Open ↗', '열기 ↗') : '—');
+        return `<${tag} class="report-row"${attrs} style="--cat:${c.color}">
+          <span class="date">${fmtDate(r.date)}</span>
+          <span class="ch">${esc(type === k ? type : `${type} · ${currentLang === 'kr' ? c.kr : k}`)}</span>
+          <span class="ttl">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}<span><strong>${esc(pick(r.title))}</strong>${pick(r.summary) ? `<small>${esc(pick(r.summary))}</small>` : ''}</span></span>
+          <span class="go">${src}</span></${tag}>`;
+      }).join('');
+      countEl.textContent = t(`${list.length} entr${list.length === 1 ? 'y' : 'ies'}`, `${list.length}건`);
+      moreWrap.hidden = list.length <= shown;
+      if (hasAnime && !reduce) anime.animate([...grid.children].slice(append ? before : 0), { opacity: [0, 1], x: [-12, 0], duration: 600, delay: anime.stagger(40), ease: 'outExpo' });
+      append = false;
+    }
+    filtersEl.addEventListener('click', e => { const b = e.target.closest('.report-filter'); if (!b) return; filter = b.dataset.cat; shown = PAGE; render(); });
+    moreBtn.addEventListener('click', () => { shown += PAGE; append = true; render(); });
+    langListeners.push(render);
+    fetch('reports.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => [])
+      .then(data => {
+        reports = (Array.isArray(data) ? data : (data.reports || [])).filter(r => r && r.title)
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        // Reports with coordinates also appear on the situation map
+        EVENTS.push(...reports.filter(r => isFinite(r.lat) && isFinite(r.lon)).slice(0, 40).map(r => {
+          const k = catOf(r);
+          return { lat: +r.lat, lon: +r.lon, color: CAT[k].color, cat: currentLang === 'kr' ? CAT[k].kr : k, date: fmtDate(r.date), title: () => esc(pick(r.title)), url: safeUrl(pick(r.url)) };
+        }));
+        loaded = true; render();
+      });
+  })();
+})();
 </script>
 </body>
 </html>
