@@ -325,6 +325,12 @@
   .card.soon { opacity: 0.72; }
   .card .big-num { position: absolute; right: -0.06em; bottom: -0.2em; font-family: var(--sans); font-weight: 900; font-stretch: 125%; font-size: 14rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--line-2); pointer-events: none; }
 
+  /* ── DASHBOARD PROMO ── */
+  .dash-promo { max-width: 920px; }
+  .dash-lead { margin-top: 36px; max-width: 62ch; color: var(--silver); font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.7; }
+  .dash-points { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 12px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone); }
+  .dash-points li { display: flex; gap: 14px; align-items: center; }
+  .dash-points li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--bone); box-shadow: 0 0 10px rgba(237,237,234,.6); flex: none; }
   /* ── REPORTS ── */
   .reports-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
   .reports-count { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
@@ -492,7 +498,7 @@
     <li><a href="#mission" data-en="Mission" data-kr="미션">Mission</a></li>
     <li><a href="#principles" data-en="Principles" data-kr="원칙">Principles</a></li>
     <li><a href="#content" data-en="Content" data-kr="콘텐츠">Content</a></li>
-    <li><a href="#reports" data-en="Reports" data-kr="보도">Reports</a></li>
+    <li><a href="#dashboard" data-en="Dashboard" data-kr="대시보드">Dashboard</a></li>
     <li><a href="#roadmap" data-en="Roadmap" data-kr="로드맵">Roadmap</a></li>
     <li><a href="#follow" data-en="Follow" data-kr="팔로우">Follow</a></li>
   </ul>
@@ -505,7 +511,7 @@
   <a href="#mission"><small>01</small><span data-en="Mission" data-kr="미션">Mission</span></a>
   <a href="#principles"><small>02</small><span data-en="Principles" data-kr="원칙">Principles</span></a>
   <a href="#content"><small>03</small><span data-en="Content" data-kr="콘텐츠">Content</span></a>
-  <a href="#reports"><small>04</small><span data-en="Reports" data-kr="보도">Reports</span></a>
+  <a href="#dashboard"><small>04</small><span data-en="Dashboard" data-kr="대시보드">Dashboard</span></a>
   <a href="#roadmap"><small>05</small><span data-en="Roadmap" data-kr="로드맵">Roadmap</span></a>
   <a href="#follow"><small>06</small><span data-en="Follow" data-kr="팔로우">Follow</span></a>
 </div>
@@ -628,7 +634,7 @@
       <p class="content-progress"><b id="contentIdx">01</b> / 04</p>
     </div>
     <div class="track" id="track">
-      <a class="card" href="#reports" style="--c:#ffffff" data-cursor="Read">
+      <a class="card" href="https://instagram.com/nopsociety.en" target="_blank" rel="noopener" style="--c:#ffffff" data-cursor="Open">
         <div class="card-top"><span class="status" data-en="Live · Instagram" data-kr="운영 중 · 인스타그램">Live · Instagram</span><span>01</span></div>
         <div>
           <h3>NOPS<br>News</h3>
@@ -665,20 +671,21 @@
   </div>
 </section>
 
-<!-- REPORTS ARCHIVE (entries live in reports.json) -->
-<section id="reports">
+<!-- DASHBOARD PROMO (replaces the reports archive) -->
+<section id="dashboard">
   <div class="wrap">
-    <div class="reports-head">
+    <div class="dash-promo">
       <div>
-        <p class="eyebrow rv"><b>04</b> <span data-en="Archive" data-kr="아카이브">Archive</span></p>
-        <h2 class="h2 rv" data-en-html="Latest <em>reports.</em>" data-kr-html="최신 <em>보도.</em>">Latest <em>reports.</em></h2>
+        <p class="eyebrow rv"><b>04</b> <span data-en="Dashboard" data-kr="대시보드">Dashboard</span></p>
+        <h2 class="h2 rv" data-en-html="NOPS Global <em>Dashboard.</em>" data-kr-html="NOPS 글로벌 <em>대시보드.</em>">NOPS Global <em>Dashboard.</em></h2>
+        <p class="dash-lead rv" data-en="Every NOPS News and Intel report on one live world map. Click a country to read what is unfolding there, search by country or topic, and follow the connections between stories. New reports appear on the map as they are published." data-kr="모든 NOPS 뉴스와 인텔 보도를 하나의 실시간 세계 지도에서 확인하세요. 국가를 클릭해 그곳에서 벌어지는 일을 읽고, 국가나 주제로 검색하고, 기사 간의 연결을 따라가 보세요. 새 보도는 발행되는 즉시 지도에 나타납니다.">Every NOPS News and Intel report on one live world map. Click a country to read what is unfolding there, search by country or topic, and follow the connections between stories. New reports appear on the map as they are published.</p>
+        <ul class="dash-points rv">
+          <li data-en="Click any country for its reports" data-kr="국가를 클릭해 해당 국가의 보도 보기">Click any country for its reports</li>
+          <li data-en="Live updates, newest reports first" data-kr="실시간 업데이트, 최신 보도 우선">Live updates, newest reports first</li>
+          <li data-en="Connections between related stories and countries" data-kr="관련 기사와 국가 간 연결">Connections between related stories and countries</li>
+        </ul>
+        <p class="rv" style="margin-top:44px"><a class="btn" href="https://nops-map-public.vercel.app/?utm_source=nopsociety&amp;utm_medium=website&amp;utm_content=dashboard_section" target="_blank" rel="noopener" data-cursor="Open"><span data-en="Go to NOPS Global Dashboard" data-kr="NOPS 글로벌 대시보드로 이동">Go to NOPS Global Dashboard</span> <span aria-hidden="true">↗</span></a></p>
       </div>
-      <p class="reports-count" id="reportsCount" aria-live="polite"></p>
-    </div>
-    <div class="report-filters" id="reportFilters" role="group" aria-label="Filter by category"></div>
-    <div class="reports-grid" id="reportsGrid"></div>
-    <div class="reports-more" id="reportsMore" hidden>
-      <button class="btn" id="reportsMoreBtn" type="button" data-en="Load more" data-kr="더 보기">Load more</button>
     </div>
   </div>
 </section>
@@ -1067,7 +1074,7 @@
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) navA.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['mission', 'principles', 'content', 'reports', 'roadmap', 'follow'].forEach(id => io.observe(document.getElementById(id)));
+  ['mission', 'principles', 'content', 'dashboard', 'roadmap', 'follow'].forEach(id => io.observe(document.getElementById(id)));
 
   // ───────────────────────── CURSOR ─────────────────────────
   if (fine && !reduce) {
@@ -1086,82 +1093,6 @@
     });
   }
 
-  // ───────────────────────── REPORTS ARCHIVE (reports.json) ─────────────────────────
-  (function reportsArchive() {
-    const PAGE = 9;
-    const grid = $('#reportsGrid'), filtersEl = $('#reportFilters'), countEl = $('#reportsCount');
-    const moreWrap = $('#reportsMore'), moreBtn = $('#reportsMoreBtn');
-    let reports = [], filter = 'ALL', shown = PAGE, loaded = false;
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const pick = v => (v && typeof v === 'object') ? (v[currentLang] || v.en || v.kr || '') : (v || '');
-    const safeUrl = u => /^https?:\/\//i.test(u) || /^[\w\-./]+$/.test(u) ? u : '';
-    const catOf = r => CAT[String(r.category || '').toUpperCase()] ? String(r.category).toUpperCase() : 'POLITICS';
-    const t = (en, kr) => currentLang === 'kr' ? kr : en;
-    function fmtDate(d) {
-      const dt = new Date(d + 'T00:00:00');
-      if (isNaN(dt)) return esc(d);
-      return currentLang === 'kr'
-        ? `${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')}`
-        : dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
-    }
-    function renderFilters() {
-      const present = ['ALL', ...catKeys.filter(k => reports.some(r => catOf(r) === k))];
-      filtersEl.innerHTML = present.map(k => {
-        const c = CAT[k];
-        const label = k === 'ALL' ? t('All', '전체') : (currentLang === 'kr' ? c.kr : k);
-        return `<button type="button" class="report-filter${k === filter ? ' active' : ''}" data-cat="${k}" aria-pressed="${k === filter}"${c ? ` style="--cat:${c.color}"` : ''}>${esc(label)}</button>`;
-      }).join('');
-      filtersEl.hidden = reports.length === 0;
-    }
-    function render() {
-      if (!loaded) return;
-      renderFilters();
-      const list = reports.filter(r => filter === 'ALL' || catOf(r) === filter);
-      if (!list.length) {
-        grid.innerHTML = `<div class="reports-empty">${t(
-          'The first reports are being added here. Meanwhile, follow NOPS on Instagram: <a href="https://instagram.com/nopsociety.en">@nopsociety.en</a> · <a href="https://instagram.com/nopsociety.kr">@nopsociety.kr</a>',
-          '첫 보도가 곧 이곳에 추가됩니다. 그동안 인스타그램에서 NOPS를 팔로우하세요: <a href="https://instagram.com/nopsociety.kr">@nopsociety.kr</a> · <a href="https://instagram.com/nopsociety.en">@nopsociety.en</a>'
-        )}</div>`;
-        countEl.textContent = ''; moreWrap.hidden = true; return;
-      }
-      const before = grid.children.length;
-      grid.innerHTML = list.slice(0, shown).map(r => {
-        const k = catOf(r), c = CAT[k];
-        const url = safeUrl(pick(r.url)), img = r.image ? safeUrl(r.image) : '';
-        const tag = url ? 'a' : 'div';
-        const attrs = url ? ` href="${esc(url)}" target="_blank" rel="noopener"` : '';
-        const type = esc(String(r.type || (k === 'INTEL' ? 'INTEL' : 'NEWS')).toUpperCase());
-        const linkLabel = /instagram\.com/i.test(url) ? t('View on Instagram ↗', '인스타그램에서 보기 ↗') : t('Read →', '읽기 →');
-        return `<${tag} class="report-card"${attrs} style="--cat:${c.color};--cat-ink:${c.ink}">
-          ${img ? `<div class="report-media" style="background-image:url('${esc(img)}')" role="img" aria-label="${esc(pick(r.title))}"></div>`
-                : `<div class="report-media no-img" aria-hidden="true">NOPS</div>`}
-          <div class="report-body">
-            <div class="report-meta"><span class="report-logo">NOPS</span>
-              <span class="report-type">${type === k ? type : `${type} · ${esc(currentLang === 'kr' ? c.kr : k)}`}</span>
-              <span class="report-date">${fmtDate(r.date)}</span></div>
-            <h3 class="report-title">${esc(pick(r.title))}</h3>
-            ${pick(r.summary) ? `<p class="report-summary">${esc(pick(r.summary))}</p>` : ''}
-            ${url ? `<span class="report-link">${linkLabel}</span>` : ''}
-          </div></${tag}>`;
-      }).join('');
-      countEl.textContent = t(`${list.length} report${list.length === 1 ? '' : 's'}`, `보도 ${list.length}건`);
-      moreWrap.hidden = list.length <= shown;
-      if (hasAnime && !reduce) {
-        const fresh = [...grid.children].slice(render.append ? before : 0);
-        anime.animate(fresh, { opacity: [0, 1], y: [30, 0], duration: 800, delay: anime.stagger(60), ease: 'outExpo' });
-      }
-      render.append = false;
-    }
-    filtersEl.addEventListener('click', e => { const b = e.target.closest('.report-filter'); if (!b) return; filter = b.dataset.cat; shown = PAGE; render(); });
-    moreBtn.addEventListener('click', () => { shown += PAGE; render.append = true; render(); });
-    langListeners.push(render);
-    fetch('reports.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => [])
-      .then(data => {
-        reports = (Array.isArray(data) ? data : (data.reports || [])).filter(r => r && r.title)
-          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-        loaded = true; render();
-      });
-  })();
 })();
 </script>
 </body>
