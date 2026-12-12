@@ -326,6 +326,11 @@
   .card .big-num { position: absolute; right: -0.06em; bottom: -0.2em; font-family: var(--sans); font-weight: 900; font-stretch: 125%; font-size: 14rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--line-2); pointer-events: none; }
 
   /* ── DASHBOARD PROMO ── */
+  .dash-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .dash-bg video { position: absolute; top: 50%; right: -4%; height: min(120%, 1100px); width: auto; aspect-ratio: 1080 / 1350; transform: translateY(-50%); object-fit: cover; mix-blend-mode: screen; opacity: 0.95;
+    -webkit-mask-image: radial-gradient(ellipse 62% 56% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 62% 56% at 50% 50%, #000 55%, transparent 100%); }
+  #dashboard .wrap { position: relative; z-index: 1; }
+  @media (max-width: 860px) { .dash-bg video { right: 50%; transform: translate(50%, -50%); opacity: 0.4; } }
   .dash-promo { max-width: 920px; }
   .dash-lead { margin-top: 36px; max-width: 62ch; color: var(--silver); font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.7; }
   .dash-points { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 12px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone); }
@@ -673,6 +678,11 @@
 
 <!-- DASHBOARD PROMO (replaces the reports archive) -->
 <section id="dashboard">
+  <div class="dash-bg" aria-hidden="true">
+    <video id="dashVideo" muted loop playsinline preload="none" poster="media/dashboard-dots-poster.jpg">
+      <source src="media/dashboard-dots.mp4" type="video/mp4">
+    </video>
+  </div>
   <div class="wrap">
     <div class="dash-promo">
       <div>
@@ -1075,6 +1085,15 @@
     if (e.isIntersecting) navA.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
   ['mission', 'principles', 'content', 'dashboard', 'roadmap', 'follow'].forEach(id => io.observe(document.getElementById(id)));
+
+  // ───────────────────────── DASHBOARD BACKGROUND VIDEO ─────────────────────────
+  (function dashVideo() {
+    const v = document.getElementById('dashVideo');
+    if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+    }), { threshold: 0.15 }).observe(v.closest('section'));
+  })();
 
   // ───────────────────────── CURSOR ─────────────────────────
   if (fine && !reduce) {
